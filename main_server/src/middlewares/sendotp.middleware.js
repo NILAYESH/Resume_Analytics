@@ -1,14 +1,6 @@
-import nodemailer from 'nodemailer'
-import util from 'util'
-const sendemail = async (sendtoemail,otp) => {
-    const transporter = nodemailer.createTransport({
-        service: "gmail",
-        auth: {
-            user: process.env.EMAIL,      // Your email
-            pass: process.env.PASSWORD    // App password (not your real password)
-        }
-    });
-   const otpEmailTemplateHTML = (otp) => `
+import { ApiError } from "../utils/apiError.js";
+
+const otpEmailTemplateHTML = (otp) => `
 <!DOCTYPE html>
 <html lang="en">
 
@@ -288,23 +280,36 @@ Practice. Improve. Succeed.
 </html>
 `;
 
-    const mailOptions = {
-        from: process.env.EMAIL,    // Fixed the `from` field
-        to: sendtoemail,
-        subject: "OTP for register",
-        html: otpEmailTemplateHTML(otp),
-    };
-
-    // Convert sendMail to return a promise
-    const sendMailAsync = util.promisify(transporter.sendMail.bind(transporter));
+const sendemail = async (sendtoemail, otp) => {
+    const { RESEND_TOKEN, RESEND_EMAIL } = process.env;
+    if (!RESEND_TOKEN || !RESEND_EMAIL) {
+        throw new ApiError(500, "Email delivery is not configured.");
+    }
 
     try {
-        const info = await sendMailAsync(mailOptions);
-        console.log("✅ Email sent:", info.response);
-        return info.response;  // Return the response
+        const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${RESEND_TOKEN}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                from: RESEND_EMAIL,
+                to: [sendtoemail],
+                subject: "OTP for register",
+                html: otpEmailTemplateHTML(otp),
+            }),
+            signal: AbortSignal.timeout(10000),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.id) {
+            throw new Error(`Resend returned HTTP ${response.status}`);
+        }
+        return result.id;
     } catch (error) {
-        console.error("❌ Error sending email:", error);
-        throw error;   // Throw error for proper handling
+        console.error("Resend OTP delivery failed:", error.message);
+        throw new ApiError(502, "Unable to send the verification code. Please try again.");
     }
-}
+};
+
 export default sendemail;
