@@ -39,17 +39,17 @@ function InsightRow({ item, tone, layout }) {
     : {}
 
   const title = (
-    <span className="block text-base font-bold leading-tight lg:text-[clamp(0.9rem,1.08vw,1.15rem)]">{item.title}</span>
+    <span className="block text-sm font-bold leading-tight wrap-anywhere lg:text-[clamp(0.875rem,1.8dvh,1.1rem)]">{item.title}</span>
   )
   const description = (
-    <span className="block text-sm leading-snug lg:text-[clamp(0.8rem,0.98vw,1rem)]">{item.description}</span>
+    <span className="block text-xs leading-snug wrap-anywhere lg:text-[clamp(0.8rem,1.65dvh,1rem)]">{item.description}</span>
   )
 
   return (
     <li className={`border-b last:border-b-0 ${tone.line}`}>
       <Wrapper
         {...wrapperProps}
-        className={`flex w-full items-center gap-4 py-2 text-left text-[#111] ${
+        className={`flex w-full items-center gap-2 py-[clamp(0.25rem,0.9dvh,0.5rem)] text-left text-[#111] ${
           expandable ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-black/30' : ''
         }`}
       >
@@ -70,12 +70,12 @@ function InsightRow({ item, tone, layout }) {
             {description}
           </span>
         )}
-        <ChevronRight
+        {expandable && <ChevronRight
           aria-hidden="true"
           className={`h-6 w-6 shrink-0 stroke-[2.5] transition-transform duration-150 motion-reduce:transition-none ${
             open ? 'rotate-90' : ''
           }`}
-        />
+        />}
       </Wrapper>
       {open && (
         <p className="pb-3 pl-[1.65rem] pr-10 text-sm leading-snug lg:text-[clamp(0.8rem,0.98vw,1rem)]">
@@ -86,33 +86,37 @@ function InsightRow({ item, tone, layout }) {
   )
 }
 
-export default function InsightPanel({ tone: toneName, title, icon, items = [], layout = 'stacked', className = '' }) {
+export default function InsightPanel({ tone: toneName, title, icon, items = [], layout = 'stacked', compact = false, className = '' }) {
   const tone = TONES[toneName]
   const headingId = `panel-${toneName}`
+  const Panel = compact ? 'details' : 'section'
+  const Header = compact ? 'summary' : 'header'
 
   return (
-    <section
+    <Panel
       aria-labelledby={headingId}
-      className={`flex min-h-0 flex-col border-2 border-[#111] shadow-[8px_8px_0_#111] ${tone.body} ${className}`}
+      data-page-reveal={headingId}
+      className={`group min-w-0 border-2 border-[#111] shadow-[5px_5px_0_#111] ${compact ? '' : 'flex flex-col'} ${tone.body} ${className}`}
     >
-      <header className={`flex shrink-0 items-center gap-4 px-5 py-2.5 sm:px-6 ${tone.band}`}>
+      <Header className={`flex min-h-9 shrink-0 list-none items-center gap-2 px-2 py-1.5 sm:px-3 [&>span:first-child]:!size-[clamp(1.25rem,4.5dvh,2.75rem)] [&>span:first-child>svg]:size-1/2 [&::-webkit-details-marker]:hidden ${compact ? 'cursor-pointer' : ''} ${tone.band}`}>
         {icon}
-        <h2 id={headingId} className="flex-1 text-xl font-bold leading-tight lg:text-[clamp(1.25rem,1.5vw,1.6rem)]">
+        <h2 id={headingId} className="flex-1 text-[clamp(0.875rem,2.5dvh,1.25rem)] font-bold leading-tight">
           {title}
         </h2>
         <span
           aria-label={`${items.length} items`}
-          className={`grid h-9 min-w-[3.25rem] place-items-center rounded-full px-3 text-xl font-bold leading-none ${tone.badge}`}
+          className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold leading-none ${tone.badge}`}
         >
           {items.length}
         </span>
-      </header>
+        {compact && <ChevronRight aria-hidden="true" className="size-4 shrink-0 group-open:rotate-90" />}
+      </Header>
 
-      <ul className="min-h-0 flex-1 overflow-y-auto px-5 sm:px-6 [scrollbar-color:#111_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:bg-[#111]">
+      <ul className="flex-1 px-2 sm:px-3">
         {items.map((item) => (
           <InsightRow key={item.title} item={item} tone={tone} layout={layout} />
         ))}
       </ul>
-    </section>
+    </Panel>
   )
 }

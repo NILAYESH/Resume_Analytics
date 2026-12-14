@@ -18,7 +18,7 @@ function ScoreRing({ score }) {
   const circumference = 2 * Math.PI * radius
 
   return (
-    <div className="relative h-36 w-36 lg:h-[clamp(8.5rem,8.7vw,9.5rem)] lg:w-[clamp(8.5rem,8.7vw,9.5rem)]">
+    <div className="relative size-[clamp(2.6rem,10dvh,4.5rem)] min-[72rem]:size-[clamp(4.5rem,14dvh,9rem)]">
       <svg viewBox="0 0 150 150" className="h-full w-full" role="img" aria-label={`Match score ${value} percent`}>
         <circle cx="75" cy="75" r={radius} fill="none" stroke="#d3cbea" strokeWidth="22" />
         <g transform="translate(75 75) scale(-1 1) rotate(-90)">
@@ -34,7 +34,7 @@ function ScoreRing({ score }) {
       </svg>
       <p
         aria-hidden="true"
-        className="absolute inset-0 grid place-items-center text-3xl font-extrabold leading-none tracking-tight lg:text-[clamp(1.75rem,2.4vw,2.5rem)]"
+        className="absolute inset-0 grid place-items-center text-[clamp(0.875rem,3dvh,1.5rem)] font-extrabold leading-none tracking-tight min-[72rem]:text-[clamp(1.25rem,4dvh,2.25rem)]"
       >
         {value}%
       </p>
@@ -42,48 +42,28 @@ function ScoreRing({ score }) {
   )
 }
 
-const Divider = () => (
-  <span aria-hidden="true" className="my-7 hidden w-0.5 shrink-0 self-stretch bg-[#111] sm:block" />
-)
-
 export default function AnalysisSummaryCard({ matchScore, company, role, summary }) {
   return (
-    <section aria-label="Analysis summary" className="relative">
-      <div className="flex flex-col border-2 border-[#111] bg-white shadow-[8px_8px_0_#111] sm:flex-row sm:items-stretch">
-        <div className="grid shrink-0 place-items-center bg-[#e6deff] px-5 py-4 sm:w-[clamp(11rem,14.8vw,15.5rem)] lg:py-3">
+    <section data-page-reveal="jd-summary" aria-label="Analysis summary" className="relative">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] border-2 border-[#111] bg-white shadow-[5px_5px_0_#111] min-[72rem]:grid-cols-[auto_minmax(8rem,1fr)_minmax(0,2fr)]">
+        <div className="grid place-items-center bg-[#e6deff] p-2 sm:px-4">
           <ScoreRing score={matchScore} />
         </div>
 
-        <Divider />
-
-        <div className="flex shrink-0 flex-col justify-center border-t-2 border-[#111] px-6 py-5 sm:min-w-[14rem] sm:border-t-0 sm:px-8 lg:max-w-[26rem]">
-          <p className="w-fit max-w-full break-words border-2 border-[#111] bg-[#b290ff] px-3 py-0.5 text-3xl font-extrabold leading-tight shadow-[3px_3px_0_#111] lg:text-[clamp(1.6rem,2.1vw,2.2rem)]">
+        <div className="flex min-w-0 flex-col justify-center border-l border-[#111] p-2 sm:px-4">
+          <p className="w-fit max-w-full border-2 border-[#111] bg-[#b290ff] px-1.5 py-0.5 text-[clamp(0.875rem,3dvh,1.75rem)] font-extrabold leading-tight wrap-anywhere shadow-[3px_3px_0_#111]">
             {company}
           </p>
-          <p className="mt-3 flex items-start gap-2 text-lg font-bold leading-snug lg:text-[clamp(1rem,1.25vw,1.3rem)]">
-            <span aria-hidden="true">&bull;</span>
+          <p className="mt-1.5 text-[clamp(0.75rem,2dvh,1.125rem)] font-bold leading-snug wrap-anywhere">
             {role}
           </p>
         </div>
 
-        <Divider />
-
-        <p className="flex min-w-0 flex-1 items-center border-t-2 border-[#111] px-6 py-5 text-base leading-snug sm:border-t-0 lg:text-[clamp(0.95rem,1.1vw,1.15rem)] xl:pr-28">
+        <p className="col-span-2 min-w-0 self-stretch border-t border-[#111] p-2 text-[clamp(0.75rem,1.95dvh,1.0625rem)] leading-snug wrap-anywhere sm:px-4 min-[72rem]:col-span-1 min-[72rem]:content-center min-[72rem]:border-t-0 min-[72rem]:border-l">
           {summary}
         </p>
       </div>
 
-      {/* black staircase on the card's right end (wide screens) */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 108 121"
-        className="pointer-events-none absolute -bottom-2 -right-2 hidden h-[121px] w-[108px] xl:block"
-      >
-        <rect x="0" y="91" width="27" height="30" fill="#111" />
-        <rect x="27" y="61" width="27" height="60" fill="#111" />
-        <rect x="54" y="31" width="27" height="90" fill="#111" />
-        <rect x="81" y="0" width="27" height="121" fill="#111" />
-      </svg>
     </section>
   )
 }

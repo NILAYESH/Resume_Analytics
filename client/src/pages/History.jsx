@@ -87,7 +87,7 @@ export default function History() {
       <div className="mx-auto w-full max-w-[1180px] font-sans">
         <div className="space-y-3">
           {activities.length === 0 ? (
-            <div className="border-[3px] border-black bg-white p-8 text-center shadow-[4px_4px_0px_#000]">
+            <div data-page-reveal="history-empty" className="border-[3px] border-black bg-white p-8 text-center shadow-[4px_4px_0px_#000]">
               <p className="text-sm font-medium text-gray-500">No activities found.</p>
             </div>
           ) : (
@@ -99,6 +99,7 @@ export default function History() {
               return (
                 <div
                   key={activity._id}
+                  data-page-reveal={`history-${activity._id}`}
                   className={`group relative flex items-center justify-between overflow-hidden border-[3px] border-black bg-white shadow-[4px_4px_0px_#000] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#000] ${canViewAnalysis ? 'flex-wrap gap-y-2' : ''}`}
                 >
                   <div className={`flex min-w-0 flex-1 items-center gap-3.5 pl-4 py-3 pr-2 ${canViewAnalysis ? 'basis-full lg:basis-0' : ''}`}>

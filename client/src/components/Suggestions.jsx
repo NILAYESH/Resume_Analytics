@@ -3,13 +3,14 @@ import InsightPanel from './InsidhtPanel.jsx'
 
 // Yellow wide "Suggestions" box. items: [{ title, description, detail? }]
 
-export default function Suggestions({ items, className = '' }) {
+export default function Suggestions({ items, compact, className = '' }) {
   return (
     <InsightPanel
       tone="suggestions"
       title="Suggestions"
       layout="columns"
       items={items}
+      compact={compact}
       className={className}
       icon={
         <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-[#ffd42e] text-[#111]">

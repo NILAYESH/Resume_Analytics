@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
+import InsightPanel from './InsidhtPanel.jsx'
 
 // Reusable ATS Score card (independent of the Dashboard).
 //
@@ -6,13 +8,26 @@ import { useEffect, useRef, useState } from 'react'
 //   score      – number 0-100
 //   status     – optional label override (defaults to getAtsStatus(score))
 //   title      – card heading
-//   menuItems  – optional [{ label, onSelect }] shown in the "..." menu (menu hidden if empty)
 //   className  – extra classes for the outer card
 
 const RING_RADIUS = 90
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
+const ATS_TIPS = [
+  {
+    title: 'Contact information',
+    description: 'Keep your name, email, and phone number easy to find near the top of your résumé.',
+  },
+  {
+    title: 'Clear headings and formatting',
+    description: 'Use a simple layout and familiar section names like Experience, Education, and Skills.',
+  },
+  {
+    title: 'Relevant skills and evidence',
+    description: 'List skills you can demonstrate and use specific outcomes or numbers to describe your achievements.',
+  },
+]
 
-export function getAtsStatus(score) {
+function getAtsStatus(score) {
   if (score >= 80) return 'Excellent'
   if (score >= 60) return 'Good'
   if (score >= 40) return 'Fair'
@@ -23,7 +38,6 @@ export default function ATSScoreCard({
   score,
   status,
   title = 'ATS Score',
-  menuItems = [],
   className = '',
 }) {
   const hasScore = Number.isFinite(score)
@@ -37,68 +51,54 @@ export default function ATSScoreCard({
     return () => cancelAnimationFrame(frame)
   }, [clamped])
 
-  // "..." menu
-  const menuRef = useRef(null)
-  const [menuOpen, setMenuOpen] = useState(false)
-  useEffect(() => {
-    if (!menuOpen) return undefined
-    const onPointerDown = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) setMenuOpen(false)
-    }
-    const onKeyDown = (event) => event.key === 'Escape' && setMenuOpen(false)
-    document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [menuOpen])
+  const tipsDialog = useRef(null)
 
   return (
     <section
       aria-label={title}
-      className={`relative flex min-h-0 min-w-0 flex-col justify-center gap-3 overflow-y-auto overscroll-contain border-2 border-[#111] bg-[#5fdc98] p-4 shadow-[6px_6px_0_#111] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 sm:py-5 max-[1100px]:flex-row max-[1100px]:gap-2 max-[1100px]:p-2 ${className}`}
+      data-page-reveal="dashboard-ats"
+      className={`relative flex min-w-0 flex-col justify-center gap-3 border-2 border-[#111] bg-[#5fdc98] p-4 shadow-[6px_6px_0_#111] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 sm:py-[clamp(0.5rem,2dvh,1.25rem)] max-[1100px]:flex-row max-[1100px]:gap-2 max-[1100px]:p-2 ${className}`}
     >
-      {menuItems.length > 0 && (
-        <div ref={menuRef} className="absolute right-4 top-3 z-20">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label="Open ATS improvement tips"
+        onClick={() => tipsDialog.current.showModal()}
+        className="absolute right-2 top-1 z-10 grid size-10 cursor-pointer place-items-center rounded-full hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111] sm:right-3"
+      >
+        <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2" />
+          <circle cx="12" cy="7" r="1.4" />
+          <path d="M9.5 10h4v6h1.4v2H9.5v-2h1.3v-4H9.5z" />
+        </svg>
+      </button>
+
+      <dialog
+        ref={tipsDialog}
+        aria-label="ATS improvement tips"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close()
+        }}
+        className="group fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(calc(100%-2rem),clamp(28rem,58vw,42rem))] max-w-none overflow-y-auto bg-transparent pb-[5px] pr-[5px] text-[#111] backdrop:bg-black/45 backdrop:backdrop-blur-sm"
+      >
+        <div className="relative motion-safe:group-open:animate-[ats-popup-enter_820ms_cubic-bezier(0.2,0.8,0.2,1)]">
+          <InsightPanel
+            tone="improve"
+            title="ATS Areas to Improve"
+            items={ATS_TIPS}
+            className="[&>header]:pr-12 [&>ul]:pb-[clamp(0.5rem,1.5dvh,0.875rem)] sm:[&>ul>li>div]:py-[clamp(0.5rem,1.45dvh,0.875rem)]"
+            icon={<span aria-hidden="true" className="grid shrink-0 place-items-center rounded-full bg-[#f4284f] font-black text-white">!</span>}
+          />
           <button
             type="button"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            aria-label={`${title} options`}
-            onClick={() => setMenuOpen((open) => !open)}
-            className="grid h-8 w-12 place-items-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-black/30"
+            aria-label="Close ATS improvement tips"
+            onClick={() => tipsDialog.current.close()}
+            className="absolute right-2 top-2 grid size-7 cursor-pointer place-items-center rounded-sm hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-[#111]"
           >
-            <svg viewBox="0 0 30 8" className="h-2 w-7" aria-hidden="true">
-              <circle cx="4" cy="4" r="4" fill="#111" />
-              <circle cx="15" cy="4" r="4" fill="#111" />
-              <circle cx="26" cy="4" r="4" fill="#111" />
-            </svg>
+            <X size={18} aria-hidden="true" />
           </button>
-          {menuOpen && (
-            <ul
-              role="menu"
-              className="absolute right-0 top-9 w-44 border-2 border-[#111] bg-white shadow-[4px_4px_0_#111]"
-            >
-              {menuItems.map(({ label, onSelect }) => (
-                <li key={label} role="none" className="border-b-2 border-[#111] last:border-b-0">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      onSelect?.()
-                    }}
-                    className="block w-full px-4 py-2.5 text-left text-sm font-extrabold hover:bg-[#ffe74a] focus-visible:bg-[#ffe74a] focus-visible:outline-none"
-                  >
-                    {label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
-      )}
+      </dialog>
 
       {/* left: title, big number, status pill */}
       <div className="min-w-0">
@@ -115,7 +115,7 @@ export default function ATSScoreCard({
       </div>
 
       {/* right: circular progress */}
-      <div className="relative mx-auto h-[clamp(5rem,24vh,13.75rem)] w-[clamp(5rem,24vh,13.75rem)] shrink-0 sm:mx-0 sm:mr-2 max-[1100px]:mr-0 max-[1100px]:h-[clamp(4rem,12vh,7rem)] max-[1100px]:w-[clamp(4rem,12vh,7rem)] [@media(max-height:520px)]:hidden">
+      <div className="relative mx-auto size-[clamp(5rem,24dvh,13.75rem)] max-w-[36%] shrink-0 sm:mx-0 sm:mr-2 max-[1100px]:mr-0 max-[1100px]:size-[clamp(4rem,12dvh,7rem)] [@media(max-width:1024px)]:hidden [@media(max-height:520px)]:hidden">
         <svg
           viewBox="0 0 220 220"
           className="h-full w-full"

@@ -96,7 +96,7 @@ io.on('connection', (socket) => {
             io.to(room).emit('interview-result', result);
             await socket.leave(room);
         } catch (error) {
-            socket.emit('error', { message: error.message });
+            socket.emit('error', { event: 'finish-interview', message: error.message });
         }
     });
 

@@ -44,6 +44,7 @@ export default function BrandLogo({
   title = 'RoleMitra',
   tagline = 'PRACTICE. IMPROVE. SUCCEED.',
   className,
+  reveal,
   density = 'default',
 }) {
   const isCompact = density === 'compact' || density === 'profile'
@@ -51,6 +52,7 @@ export default function BrandLogo({
 
   return (
     <header
+      data-page-reveal={reveal}
       className={joinClassNames(
         isProfile ? profileHeaderClassName : isCompact ? compactHeaderClassName : headerClassName,
         className,

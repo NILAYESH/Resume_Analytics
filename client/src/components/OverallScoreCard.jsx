@@ -13,25 +13,24 @@ function BarsIcon() {
 }
 
 // "Overall Score" box: big ring + verdict pill.
-// Sizes are fixed px: the whole page is drawn on a stage that is scaled to fit the screen.
-export default function OverallScoreCard({ score, className = '' }) {
+export default function OverallScoreCard({ score, compact = false, className = '' }) {
   const tone = getScoreTone(score)
 
   return (
     <ResultCard
       aria-label="Overall score"
-      className={`flex flex-col items-center bg-[#e6defd] px-4 py-4 ${className}`}
+      className={`bg-[#e6defd] ${compact ? 'grid grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-2.5 gap-y-1 p-2' : 'flex flex-col items-center px-4 py-[clamp(0.625rem,2dvh,1rem)]'} ${className}`}
     >
-      <h2 className="text-[24px] font-extrabold leading-none tracking-tight">Overall Score</h2>
+      <h2 className={`font-extrabold leading-none tracking-tight ${compact ? 'col-start-2 text-base' : 'text-[clamp(1.125rem,3dvh,1.5rem)]'}`}>Overall Score</h2>
 
-      <div className="my-auto py-3">
-        <ScoreDonut score={score} color={tone.color} stroke={14} direction="ccw" className="w-[156px]">
-          <span className="text-[50px] font-black leading-none tracking-tight">{score}</span>
-          <span className="mt-1 text-[17px] font-medium leading-none">/ 100</span>
+      <div className={compact ? 'col-start-1 row-span-2 row-start-1' : 'my-auto py-2'}>
+        <ScoreDonut score={score} color={tone.color} stroke={14} direction="ccw" className={compact ? 'w-[clamp(3rem,8dvh,4.25rem)]' : 'w-[clamp(6rem,17dvh,16rem)]'}>
+          <span className={`font-black leading-none tracking-tight ${compact ? 'text-lg' : 'text-[clamp(2rem,6dvh,4.25rem)]'}`}>{score}</span>
+          <span className={`font-medium leading-none ${compact ? 'text-[0.6rem]' : 'mt-1 text-base'}`}>/ 100</span>
         </ScoreDonut>
       </div>
 
-      <p className="flex w-full items-center justify-center gap-2 rounded-[3px] bg-[#d3c5fb] px-3 py-1.5 text-[15px] leading-tight">
+      <p className={`flex w-full items-center gap-2 rounded-[3px] bg-[#d3c5fb] leading-tight ${compact ? 'col-start-2 px-2 py-1 text-xs' : 'justify-center px-3 py-1.5 text-[15px]'}`}>
         <BarsIcon />
         {getOverallLabel(score)}
       </p>

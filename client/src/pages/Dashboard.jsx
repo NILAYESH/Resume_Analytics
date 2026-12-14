@@ -1,5 +1,4 @@
 import { Calendar, FileClock } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
 import ATSScoreCard from '../components/Atsscorecard.jsx'
 import BarsIcon from '../components/BarsIcon.jsx'
 import QuickActions from '../components/Quickactions.jsx'
@@ -34,24 +33,17 @@ function Decorations() {
 }
 
 export default function Dashboard() {
-  const navigate = useNavigate()
   const data = useUserStore(state => state.dashboardMetrics)
   const history = useUserStore(state => state.activityHistory)
   const daysActive = useUserStore(state => state.strikeDay)
   if (!data || !history) return null
 
-  const atsMenu = [
-    { label: 'Analyze resume', onSelect: () => navigate('/ResumeUpload') },
-    { label: 'View history', onSelect: () => navigate('/history') },
-    { label: 'Refresh', onSelect: () => window.location.reload() },
-  ]
-
   return (
-    <div className="relative isolate flex h-[calc(100dvh-10.5rem)] min-h-0 w-full min-w-0 flex-col overflow-hidden bg-[#f7f7f7] pb-4 text-[#111] max-[720px]:h-[calc(100dvh-6rem)] max-[720px]:pb-2">
+    <div className="relative isolate flex w-full min-w-0 flex-1 shrink-0 flex-col bg-[#f7f7f7] pb-4 text-[#111] max-[720px]:pb-3">
       <Decorations />
-      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1.1fr)_auto_minmax(0,1fr)] gap-4 px-6 sm:px-7 lg:pr-10 max-[1100px]:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] max-[1100px]:gap-3 max-[1100px]:px-4 max-[720px]:px-2">
-        <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-4 max-[1100px]:gap-3 max-[450px]:grid-cols-1 max-[450px]:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]">
-          <ATSScoreCard score={data.atsScore} menuItems={atsMenu} />
+      <div className="grid flex-1 grid-rows-[auto_auto_minmax(min-content,1fr)] gap-[clamp(0.625rem,2dvh,1rem)] px-6 sm:px-7 lg:pr-10 max-[1100px]:px-4 max-[720px]:px-2">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-[clamp(0.625rem,2dvh,1rem)] max-[560px]:grid-cols-1">
+          <ATSScoreCard score={data.atsScore} />
           <QuickActions />
         </div>
 
@@ -84,7 +76,7 @@ export default function Dashboard() {
           />
         </div>
 
-        <RecentActivity items={recentActivity(history)} className="min-h-0" />
+        <RecentActivity items={recentActivity(history).slice(0, 2)} />
       </div>
     </div>
   )

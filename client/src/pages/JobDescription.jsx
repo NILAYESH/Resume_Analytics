@@ -70,18 +70,19 @@ export default function JobDescription({ resultRoute = RESULT_ROUTE }) {
   }
 
   return (
-    <div className="relative isolate w-full min-w-0 overflow-x-clip bg-[#f7f7f7] text-[#111]">
-      <div className="relative flex min-h-[calc(100dvh-10.5rem)] flex-col px-4 pb-8 sm:px-6 lg:px-[clamp(2rem,6vw,6.5rem)] lg:pb-[clamp(2rem,12vh,7rem)]">
+    <div className="relative isolate flex w-full min-w-0 flex-1 flex-col overflow-x-clip bg-[#f7f7f7] text-[#111]">
+      <div className="relative flex flex-1 flex-col px-3 pb-[clamp(0.875rem,3dvh,2rem)] sm:px-6 lg:px-[clamp(2rem,6vw,6.5rem)]">
         <Decorations />
         
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-col lg:min-h-0 lg:flex-1"
+          className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-1 flex-col"
         >
           {/* paste box */}
           <div
-            className={`relative flex min-h-[16rem] flex-1 border-[3px] bg-white shadow-[12px_12px_0_#111] focus-within:ring-4 focus-within:ring-[#b290ff]/60 ${
+            data-page-reveal="jd-input"
+            className={`relative flex min-h-[clamp(7rem,32dvh,16rem)] flex-1 border-[3px] bg-white shadow-[12px_12px_0_#111] focus-within:ring-4 focus-within:ring-[#b290ff]/60 ${
               inputError ? 'border-red-600' : 'border-[#111]'
             }`}
           >
@@ -124,9 +125,10 @@ export default function JobDescription({ resultRoute = RESULT_ROUTE }) {
           {/* analyze button */}
           <button
             type="submit"
+            data-page-reveal="jd-analyze"
             disabled={busy}
             aria-busy={busy}
-            className="relative mt-9 flex w-full shrink-0 items-center justify-center overflow-hidden border-[3px] border-[#111] bg-[#5fdc98] py-5 text-2xl font-extrabold uppercase leading-none tracking-tight text-[#111] shadow-[12px_12px_0_#111] transition-[transform,box-shadow] duration-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-black/40 enabled:hover:-translate-x-0.5 enabled:hover:-translate-y-0.5 enabled:hover:shadow-[14px_14px_0_#111] enabled:active:translate-x-[3px] enabled:active:translate-y-[3px] enabled:active:shadow-[6px_6px_0_#111] disabled:cursor-wait sm:py-6 lg:text-[clamp(1.5rem,2vw,2rem)]"
+            className="relative mt-[clamp(0.75rem,3dvh,2rem)] flex w-full shrink-0 items-center justify-center overflow-hidden border-[3px] border-[#111] bg-[#5fdc98] py-[clamp(0.625rem,2.5dvh,1.25rem)] text-xl font-extrabold uppercase leading-none tracking-tight text-[#111] shadow-[12px_12px_0_#111] transition-[transform,box-shadow] duration-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-black/40 enabled:hover:-translate-x-0.5 enabled:hover:-translate-y-0.5 enabled:hover:shadow-[14px_14px_0_#111] enabled:active:translate-x-[3px] enabled:active:translate-y-[3px] enabled:active:shadow-[6px_6px_0_#111] disabled:cursor-wait lg:text-[clamp(1.5rem,2vw,2rem)]"
           >
             <span className="relative text-2xl font-black uppercase leading-none tracking-tight lg:text-[clamp(1.5rem,2vw,2rem)]">
               {busy ? 'Analyzing...' : 'Analyze'}

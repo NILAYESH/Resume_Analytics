@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Activity, CalendarDays, Flame, LogOut, Pencil } from "lucide-react";
 
 import { Navigate, useNavigate } from "react-router-dom";
@@ -178,17 +178,18 @@ function ProfileAvatarCard({ name, email, src, disabled, onSelectFile, onRemove 
   return (
     <section
       aria-label="Profile picture"
-      className="relative flex min-h-0 flex-col items-center justify-center border-2 border-black bg-[#B9A7FB] px-2 py-0 shadow-[8px_8px_0_0_#000] sm:px-4 sm:py-3 max-[720px]:py-0"
+      data-page-reveal="profile-picture"
+      className="relative flex min-w-0 flex-col items-center justify-center border-2 border-black bg-[#B9A7FB] p-[clamp(0.5rem,1.7dvh,1rem)] shadow-[6px_6px_0_0_#000] max-[900px]:flex-row max-[900px]:justify-start max-[900px]:gap-2 max-[900px]:pr-11"
     >
       {/* three-dot menu */}
-      <div ref={menuRef} className="absolute right-5 top-4">
+      <div ref={menuRef} className="absolute right-2 top-2 z-20">
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           aria-label="Picture options"
-          className="flex h-8 w-12 items-center justify-center"
+          className="flex h-8 w-9 items-center justify-center"
         >
           <svg viewBox="0 0 30 8" className="h-2 w-7" aria-hidden="true">
             <circle cx="4" cy="4" r="4" />
@@ -227,21 +228,21 @@ function ProfileAvatarCard({ name, email, src, disabled, onSelectFile, onRemove 
       </div>
 
       {/* avatar + camera */}
-      <div className="relative h-[270px] w-[270px] max-w-none shrink-0">
+      <div className="relative size-[clamp(6rem,31dvh,16.875rem)] max-w-full shrink-0 max-[900px]:size-[clamp(2.5rem,9dvh,4.5rem)] max-[360px]:size-10">
         <Avatar
           src={src}
           name={name}
           className="h-full w-full border-[3px] border-[#6D4FF0]"
-          textClass="text-7xl sm:text-8xl"
+          textClass="text-[clamp(1.25rem,8dvh,4.5rem)] max-[900px]:text-xl"
         />
         <button
           type="button"
           onClick={openPicker}
           disabled={disabled}
           aria-label="Upload profile picture"
-          className="absolute left-[85.5%] top-[85.5%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-[#CFC3FC] bg-[#7C5CFF] text-white transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:opacity-60 sm:h-[62px] sm:w-[62px]"
+          className="absolute left-[85.5%] top-[85.5%] flex size-[clamp(2rem,7dvh,3.875rem)] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-[#CFC3FC] bg-[#7C5CFF] text-white transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:opacity-60 max-[900px]:size-7 max-[900px]:border-2"
         >
-          <Icon name="camera" className="h-7 w-7" />
+          <Icon name="camera" className="size-1/2" />
         </button>
         <input
           ref={fileRef}
@@ -252,10 +253,12 @@ function ProfileAvatarCard({ name, email, src, disabled, onSelectFile, onRemove 
         />
       </div>
 
-      <h2 className="mt-1 max-w-full break-words text-center text-lg font-extrabold leading-tight sm:mt-2 sm:text-2xl">
-        {name}
-      </h2>
-      <p className="max-w-full break-all text-center text-xs text-black/70 sm:text-base">{email}</p>
+      <div className="min-w-0 max-w-full text-center max-[900px]:text-left">
+        <h2 className="mt-1 wrap-anywhere text-[clamp(1rem,3.1dvh,1.5rem)] font-extrabold leading-tight">
+          {name}
+        </h2>
+        <p className="wrap-anywhere text-xs text-black/70 min-[901px]:text-sm max-[360px]:hidden">{email}</p>
+      </div>
     </section>
   );
 }
@@ -265,22 +268,22 @@ function ProfileAvatarCard({ name, email, src, disabled, onSelectFile, onRemove 
    -------------------------------------------------------------------------- */
 function FieldRow({ id, label, icon, tone, error, editing, top = false, wide = false, trailing, children }) {
   return (
-    <div className={`min-h-0 ${top ? 'flex-[1.2]' : 'flex-1'} ${wide ? 'max-[720px]:col-span-2' : ''}`}>
+    <div data-page-reveal={`profile-${id}`} className={`flex min-w-0 flex-col ${top ? 'min-[901px]:flex-2' : 'min-[901px]:flex-[0.8]'} ${wide ? 'max-[900px]:col-span-2' : ''}`}>
       <div
-        className={`flex min-h-[clamp(3.1rem,7vh,4.8rem)] border border-black bg-white transition-shadow ${
+        className={`flex min-h-[clamp(2rem,5.2dvh,3.2rem)] flex-1 border border-black bg-white transition-shadow ${
           editing ? "shadow-[4px_4px_0_0_#000] focus-within:bg-[#F4F0FF]" : ""
         }`}
       >
         <div
-          className={`flex w-12 shrink-0 items-center justify-center border-r border-black sm:w-[60px] ${TONES[tone]} ${
-            top ? "h-[clamp(3.1rem,7vh,4.8rem)] self-start border-b" : ""
+          className={`flex w-[clamp(1.5rem,5.5dvh,3.5rem)] shrink-0 items-center justify-center border-r border-black max-[360px]:hidden min-[901px]:w-[clamp(2rem,6.8dvh,4.25rem)] ${TONES[tone]} ${
+            top ? "h-[clamp(2.25rem,6.5dvh,4rem)] self-start border-b min-[901px]:h-[clamp(2.25rem,8dvh,4.5rem)] [@media(max-height:36rem)]:h-8" : ""
           }`}
         >
-          <Icon name={icon} className="h-6 w-6 sm:h-7 sm:w-7" />
+          <Icon name={icon} className="size-[clamp(0.875rem,3dvh,1.75rem)] min-[901px]:size-[clamp(1rem,3.4dvh,2rem)]" />
         </div>
-        <div className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 sm:px-3 sm:py-2">
+        <div className={`flex min-w-0 flex-1 gap-1 px-1.5 py-1 sm:px-3 [@media(max-height:36rem)]:py-0.5 ${top ? 'items-start' : 'items-center'}`}>
           <div className="min-w-0 flex-1">
-            <label htmlFor={id} className="block text-[15px] leading-tight text-black/80">
+            <label htmlFor={id} className="block text-xs leading-tight text-black/80 sm:text-sm min-[901px]:text-[clamp(0.875rem,1.7dvh,1rem)] [@media(max-height:36rem)]:text-[0.7rem]">
               {label}
             </label>
             {children}
@@ -298,19 +301,10 @@ function FieldRow({ id, label, icon, tone, error, editing, top = false, wide = f
 }
 
 const INPUT_CLS =
-  "block w-full bg-transparent text-sm font-semibold leading-tight text-black outline-none placeholder:font-normal placeholder:text-black/35 read-only:cursor-default sm:text-lg";
+  "block w-full bg-transparent text-sm font-semibold leading-tight text-black outline-none placeholder:font-normal placeholder:text-black/35 read-only:cursor-default sm:text-base min-[901px]:text-[clamp(1rem,2.05dvh,1.25rem)] [@media(max-height:36rem)]:text-xs";
 
 function ProfileForm({ values, errors, isEditing, onChange }) {
   const dateRef = useRef(null);
-  const bioRef = useRef(null);
-
-  // grow the bio textarea with its content
-  useLayoutEffect(() => {
-    const el = bioRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [values.bio, isEditing]);
 
   const common = (field) => ({
     id: field,
@@ -330,7 +324,7 @@ function ProfileForm({ values, errors, isEditing, onChange }) {
   return (
     <section
       aria-label="Personal information"
-      className="flex h-full min-h-0 flex-col gap-1.5 overflow-y-auto overscroll-contain border-2 border-black bg-white p-2 shadow-[8px_8px_0_0_#000] [scrollbar-color:#111_#eee] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-black [&::-webkit-scrollbar-track]:bg-[#eee] sm:gap-2 sm:p-3 max-[720px]:grid max-[720px]:grid-cols-2 max-[720px]:grid-rows-[repeat(4,minmax(min-content,1fr))_minmax(min-content,1.2fr)]"
+      className="grid grid-cols-2 content-start gap-[clamp(0.25rem,1dvh,0.75rem)] border-2 border-black bg-white p-1.5 shadow-[6px_6px_0_0_#000] sm:p-2 min-[901px]:flex min-[901px]:flex-col"
     >
       <FieldRow id="fullName" label="Full Name" icon="user" tone="purple" error={errors.fullName} editing={isEditing} wide>
         <input
@@ -347,14 +341,13 @@ function ProfileForm({ values, errors, isEditing, onChange }) {
       </FieldRow>
 
       <FieldRow id="email" label="Email" icon="mail" tone="yellow" error={errors.email} editing={isEditing} wide>
-        <input
+        <textarea
           {...common("email")}
-          type="email"
           name="email"
-          autoComplete="email"
+          rows={1}
           value={values.email}
           readOnly
-          className={INPUT_CLS}
+          className={`${INPUT_CLS} field-sizing-content resize-none wrap-anywhere`}
         />
       </FieldRow>
 
@@ -365,7 +358,7 @@ function ProfileForm({ values, errors, isEditing, onChange }) {
         tone="green"
         error={errors.gender}
         editing={isEditing}
-        trailing={<Icon name="chevron" className="h-7 w-7 shrink-0" strokeWidth={2.5} />}
+        trailing={<Icon name="chevron" className="size-[clamp(0.75rem,2.8dvh,1.5rem)] shrink-0" strokeWidth={2.5} />}
       >
         <select
           {...common("gender")}
@@ -416,7 +409,7 @@ function ProfileForm({ values, errors, isEditing, onChange }) {
             aria-label="Open calendar"
             className={`shrink-0 ${isEditing ? "cursor-pointer" : "cursor-default"}`}
           >
-            <Icon name="calendar" className="h-7 w-7" />
+            <Icon name="calendar" className="size-[clamp(1rem,2.8dvh,1.5rem)]" />
           </button>
         }
       >
@@ -438,7 +431,6 @@ function ProfileForm({ values, errors, isEditing, onChange }) {
       <FieldRow id="bio" label="Bio" icon="file" tone="green" error={errors.bio} editing={isEditing} top wide>
         <textarea
           {...common("bio")}
-          ref={bioRef}
           name="bio"
           rows={2}
           maxLength={BIO_MAX}
@@ -447,11 +439,13 @@ function ProfileForm({ values, errors, isEditing, onChange }) {
           tabIndex={isEditing ? 0 : -1}
           placeholder={isEditing ? "Tell us a little about yourself" : "Not provided"}
           onChange={(e) => onChange("bio", e.target.value)}
-          className={`${INPUT_CLS} resize-none overflow-hidden font-normal leading-5 sm:text-base sm:leading-6`}
+          className={`${INPUT_CLS} min-h-[2lh] field-sizing-content resize-none font-normal leading-snug`}
         />
-        <p className="mt-1 text-right text-xs text-black/60" aria-live="polite">
-          {values.bio.length}/{BIO_MAX}
-        </p>
+        {isEditing && (
+          <p className="mt-1 text-right text-xs text-black/60" aria-live="polite">
+            {values.bio.length}/{BIO_MAX}
+          </p>
+        )}
       </FieldRow>
     </section>
   );
@@ -649,11 +643,11 @@ export default function ProfilePage() {
 
   /* ---------- render ---------- */
   return (
-    <div className="relative isolate -mt-3 flex h-[calc(100dvh-10.5rem)] min-h-0 flex-col overflow-hidden bg-[#F7F7F7] px-2 pb-2 font-sans text-black sm:px-4 max-[720px]:mt-0 max-[720px]:h-dvh">
+    <div className="relative isolate flex min-w-0 flex-1 flex-col bg-[#F7F7F7] px-2 pb-3 font-sans text-black sm:px-4">
       <Decorations />
 
-      <form onSubmit={handleSubmit} noValidate className="relative z-10 flex min-h-0 flex-1 flex-col gap-2">
-        <div className="grid min-h-0 flex-1 grid-cols-1 items-stretch gap-4 overflow-hidden pr-2 pb-2 min-[721px]:grid-cols-[minmax(270px,5fr)_minmax(0,8fr)] sm:gap-5 lg:gap-6">
+      <form onSubmit={handleSubmit} noValidate className="relative z-10 flex flex-1 flex-col gap-2">
+        <div className="grid min-w-0 flex-1 grid-cols-1 items-stretch gap-[clamp(0.5rem,2dvh,1.5rem)] pr-2 pb-2 min-[901px]:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
           <ProfileAvatarCard
             name={profile.fullName}
             email={profile.email}
@@ -665,7 +659,7 @@ export default function ProfilePage() {
           <ProfileForm values={values} errors={errors} isEditing={isEditing} onChange={handleChange} />
         </div>
 
-        <fieldset disabled={loggingOut} className="shrink-0">
+        <fieldset data-page-reveal="profile-actions" disabled={loggingOut} className="shrink-0">
           <ProfileActions isEditing={isEditing} isSaving={isSaving} onEdit={startEdit} onCancel={cancelEdit} />
         </fieldset>
       </form>
