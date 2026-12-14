@@ -43,18 +43,19 @@ export async function getSavedInterview(historyId, signal) {
 async function getMetric(endpoint, field, signal) {
   const { data } = await api.get('/api/v1/dashboard/' + endpoint, { signal, timeout: 15000 })
   const value = data.data?.[field]
-  if (value === null && field === 'atsScore') return null
-  if (!Number.isFinite(value)) throw new Error('Dashboard information is unavailable.')
-  return value
+  if (!Number.isFinite(value) && !(field === 'atsScore' && value === null)) {
+    throw new Error('Dashboard information is unavailable.')
+  }
+  return data.data
 }
 
 export async function getDashboardMetrics(signal) {
-  const [atsScore, interviews, averageScore] = await Promise.all([
+  const [{ atsScore, areaToImprove }, { totalInterviews: interviews }, { averageScore }] = await Promise.all([
     getMetric('ats-score', 'atsScore', signal),
     getMetric('interview-count', 'totalInterviews', signal),
     getMetric('average-interview-score', 'averageScore', signal),
   ])
-  return { atsScore, interviews, averageScore }
+  return { atsScore, areaToImprove, interviews, averageScore }
 }
 
 export function recentActivity(history) {

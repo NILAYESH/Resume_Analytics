@@ -90,7 +90,14 @@ const parsePDF = asyncHandler(async (req, res, next) => {
         ],
         "achievements": [string],
         "certificates": [string],
-        "atsScore": number
+        "atsScore": number,
+        "areaToImprove": [
+            {
+            "title": string,
+            "description": string,
+            "pointsLost": number
+            }
+        ]
         }
 
         Rules:
@@ -99,6 +106,16 @@ const parsePDF = asyncHandler(async (req, res, next) => {
         - Do not invent information not present in the resume text.
         - "duration" should be formatted as a readable date range if possible (e.g. "Jan 2022 - Present").
         - "atsScore" is an integer from 0 to 100 estimating how well this resume would perform against an Applicant Tracking System. Base it on: presence of clear contact info, standard section headings, quantified achievements, relevant skills/keywords, absence of complex formatting artifacts, and overall completeness. If the text is too sparse to judge well, return a conservative low score.
+        - "areaToImprove" explains exactly where the lost points went. The total lost is (100 - atsScore).
+        - Every item needs a short "title", a specific and actionable "description" based on this resume's actual content, and "pointsLost" (a positive integer).
+        - The sum of all "pointsLost" values MUST equal exactly (100 - atsScore).
+        - The lower the atsScore, the more improvement items you give, and the more detail:
+          - atsScore 80-100: 2 to 3 items (small polish)
+          - atsScore 60-79: 4 to 5 items
+          - atsScore 40-59: 6 to 7 items
+          - atsScore 0-39: 8 to 10 items (cover everything: contact info, headings, keywords, quantified achievements, formatting, missing sections)
+        - If atsScore is 100, return an empty array.
+        - Sort items by "pointsLost" in descending order (biggest loss first).
         - Return ONLY the JSON object, nothing else.
     `;
 
@@ -127,12 +144,49 @@ const parsePDF = asyncHandler(async (req, res, next) => {
         throw new ApiError(500, "Failed to parse AI response into structured data");
     }
 
-    let atsScore = Number(parsedData?.atsScore);
+    // ---- ATS score ----
+    let atsScore = Math.round(Number(parsedData?.atsScore));
     if (!Number.isFinite(atsScore) || atsScore < 0 || atsScore > 100) {
         atsScore = 0;
     }
     delete parsedData.atsScore;
 
+    // ---- Areas to improve (where the lost points went) ----
+    let areaToImprove = Array.isArray(parsedData?.areaToImprove)
+        ? parsedData.areaToImprove
+            .filter((item) => item && item.title && item.description)
+            .map((item) => ({
+                title: String(item.title).trim(),
+                description: String(item.description).trim(),
+                pointsLost: Math.max(0, Math.round(Number(item.pointsLost) || 0)),
+            }))
+        : [];
+    delete parsedData.areaToImprove;
+
+    // Make sure the lost points add up to exactly (100 - atsScore)
+    const targetLoss = 100 - atsScore;
+    if (targetLoss === 0) {
+        areaToImprove = [];
+    } else if (areaToImprove.length > 0) {
+        areaToImprove.sort((a, b) => b.pointsLost - a.pointsLost);
+
+        let diff = targetLoss - areaToImprove.reduce((sum, i) => sum + i.pointsLost, 0);
+        if (diff > 0) {
+            // AI gave too few points lost: add the rest to the biggest item
+            areaToImprove[0].pointsLost += diff;
+        } else if (diff < 0) {
+            // AI gave too many points lost: take them back, biggest items first
+            for (const item of areaToImprove) {
+                if (diff === 0) break;
+                const take = Math.min(item.pointsLost, -diff);
+                item.pointsLost -= take;
+                diff += take;
+            }
+            areaToImprove = areaToImprove.filter((i) => i.pointsLost > 0);
+        }
+    }
+
+    // ---- Upload file + save ----
     const fileName = originalname;
     const { url, fileId } = await uploadToImageKit(buffer, fileName) ?? {};
     if (!url || !fileId) throw new ApiError(500, "Failed to upload resume");
@@ -146,7 +200,8 @@ const parsePDF = asyncHandler(async (req, res, next) => {
             fileName,
             extractedText,
             parsedData,
-            atsScore
+            atsScore,
+            areaToImprove
         },
         { new: true, upsert: true, setDefaultsOnInsert: true }
     );

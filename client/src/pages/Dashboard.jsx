@@ -43,7 +43,7 @@ export default function Dashboard() {
       <Decorations />
       <div className="grid flex-1 grid-rows-[auto_auto_minmax(min-content,1fr)] gap-[clamp(0.625rem,2dvh,1rem)] px-6 sm:px-7 lg:pr-10 max-[1100px]:px-4 max-[720px]:px-2">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-[clamp(0.625rem,2dvh,1rem)] max-[560px]:grid-cols-1">
-          <ATSScoreCard score={data.atsScore} />
+          <ATSScoreCard score={data.atsScore} areaToImprove={data.areaToImprove} />
           <QuickActions />
         </div>
 

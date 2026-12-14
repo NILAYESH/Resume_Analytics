@@ -1,18 +1,18 @@
-import {Schema, model} from 'mongoose';
+import { Schema, model } from 'mongoose';
 
 const resumeSchema = new Schema(
   {
     userId: {
-        type: Schema.Types.ObjectId,
-        ref: 'User',
-        required: true,
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
     },
     fileName: {
       type: String,
       required: true,
     },
     fileId: {
-        type: String,
+      type: String,
     },
     extractedText: {
       type: String,
@@ -55,6 +55,14 @@ const resumeSchema = new Schema(
       certificates: [{ type: String }],
     },
     atsScore: { type: Number, default: 0 },
+    areaToImprove: [
+      {
+        _id: false,
+        title: { type: String, required: true },
+        description: { type: String, required: true },
+        pointsLost: { type: Number, default: 0, min: 0 },
+      },
+    ],
   },
   {
     timestamps: true,

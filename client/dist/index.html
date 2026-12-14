@@ -5,10 +5,69 @@
     <link rel="icon" type="image/svg+xml" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RoleMitra</title>
-    <script type="module" crossorigin src="/assets/index-C2DqSVjS.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DWYJMzLs.css">
+    <style>
+      .startup-loader {
+        --startup-gold: #ffc603;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1.25rem;
+        background: #fbf8f2;
+      }
+
+      .startup-loader img {
+        width: min(clamp(9rem, 30vw, 13.5rem), 55dvh);
+        height: auto;
+      }
+
+      .startup-loader-track {
+        width: min(11rem, 65vw);
+        height: 0.5rem;
+        overflow: hidden;
+        border: 1px solid #ffc60366;
+        border-radius: 999px;
+        background: #959390;
+      }
+
+      .startup-loader-fill {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: var(--startup-gold);
+        transform: scaleX(var(--startup-progress, 0));
+        transform-origin: left center;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .startup-loader img {
+          animation: startup-heartbeat 1.6s ease-in-out infinite;
+        }
+
+        .startup-loader-fill {
+          transition: transform 240ms linear;
+        }
+      }
+
+      @keyframes startup-heartbeat {
+        0%, 24%, 42%, 100% { transform: perspective(24rem) translateZ(0); }
+        16% { transform: perspective(24rem) translateZ(2rem); }
+        30% { transform: perspective(24rem) translateZ(1.1rem); }
+      }
+
+    </style>
+    <script type="module" crossorigin src="/assets/index-D1aQ_EmN.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D46uEmEy.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"></div>
+    <div class="startup-loader">
+      <img src="/logo.png" alt="" width="1712" height="1732" />
+      <div class="startup-loader-track" role="progressbar" aria-label="Loading RoleMitra" aria-valuenow="0">
+        <span class="startup-loader-fill"></span>
+      </div>
+    </div>
   </body>
 </html>

@@ -59,6 +59,14 @@ const resumeSchema = new Schema(
       certificates: [{ type: String }],
     },
     atsScore: { type: Number, default: 0 },
+    areaToImprove: [
+      {
+        _id: false,
+        title: { type: String, required: true },
+        description: { type: String, required: true },
+        pointsLost: { type: Number, default: 0, min: 0 },
+      },
+    ],
   },
   {
     timestamps: true,

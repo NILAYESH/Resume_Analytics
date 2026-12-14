@@ -141,7 +141,10 @@ const getUserResumeATSScore = asyncHandler(async (req, res) => {
     return res.status(200).json(
         new ApiResponse(
             200,
-            { atsScore: resume?.atsScore ?? null },
+            {
+                atsScore: resume?.atsScore ?? null,
+                areaToImprove: resume?.areaToImprove ?? [],
+            },
             'User resume ATS score fetched successfully'
         )
     );

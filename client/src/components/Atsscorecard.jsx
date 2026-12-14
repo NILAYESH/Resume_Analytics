@@ -6,26 +6,13 @@ import InsightPanel from './InsidhtPanel.jsx'
 //
 // Props
 //   score      – number 0-100
+//   areaToImprove – resume feedback with title, description and pointsLost
 //   status     – optional label override (defaults to getAtsStatus(score))
 //   title      – card heading
 //   className  – extra classes for the outer card
 
 const RING_RADIUS = 90
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
-const ATS_TIPS = [
-  {
-    title: 'Contact information',
-    description: 'Keep your name, email, and phone number easy to find near the top of your résumé.',
-  },
-  {
-    title: 'Clear headings and formatting',
-    description: 'Use a simple layout and familiar section names like Experience, Education, and Skills.',
-  },
-  {
-    title: 'Relevant skills and evidence',
-    description: 'List skills you can demonstrate and use specific outcomes or numbers to describe your achievements.',
-  },
-]
 
 function getAtsStatus(score) {
   if (score >= 80) return 'Excellent'
@@ -36,6 +23,7 @@ function getAtsStatus(score) {
 
 export default function ATSScoreCard({
   score,
+  areaToImprove = [],
   status,
   title = 'ATS Score',
   className = '',
@@ -52,6 +40,13 @@ export default function ATSScoreCard({
   }, [clamped])
 
   const tipsDialog = useRef(null)
+  const tips = areaToImprove.map(({ title, description, pointsLost }) => ({
+    title: `${title} (${pointsLost} ${pointsLost === 1 ? 'point' : 'points'} lost)`,
+    description,
+  }))
+  const emptyTitle = clamped === 100
+    ? 'Perfect ATS score! No points lost.'
+    : hasScore ? 'No ATS feedback available for this resume.' : 'Upload a resume to see ATS feedback.'
 
   return (
     <section
@@ -84,8 +79,8 @@ export default function ATSScoreCard({
         <div className="relative motion-safe:group-open:animate-[ats-popup-enter_820ms_cubic-bezier(0.2,0.8,0.2,1)]">
           <InsightPanel
             tone="improve"
-            title="ATS Areas to Improve"
-            items={ATS_TIPS}
+            title={tips.length ? 'ATS Areas to Improve' : emptyTitle}
+            items={tips}
             className="[&>header]:pr-12 [&>ul]:pb-[clamp(0.5rem,1.5dvh,0.875rem)] sm:[&>ul>li>div]:py-[clamp(0.5rem,1.45dvh,0.875rem)]"
             icon={<span aria-hidden="true" className="grid shrink-0 place-items-center rounded-full bg-[#f4284f] font-black text-white">!</span>}
           />
