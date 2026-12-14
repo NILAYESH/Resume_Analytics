@@ -13,16 +13,31 @@ export async function getActivityHistory(signal) {
   return data.data
 }
 
-export async function getSavedJobAnalysis(historyId, signal) {
+async function getHistoryDataById(historyId, typeOfHistory, signal) {
   const { data } = await api.get('/api/v1/history/getHistoryDataById/' + encodeURIComponent(historyId), {
-    params: { typeOfHistory: 'jobDescriptionAnalysis' }, signal, timeout: 15000,
+    params: { typeOfHistory }, signal, timeout: 15000,
   })
   const record = data.data
-  if (record?._id !== historyId || record.typeOfHistory !== 'jobDescriptionAnalysis' ||
-      !Number.isFinite(record.jobDescriptionAnalysis?.matchScore)) {
+  if (record?._id !== historyId || record.typeOfHistory !== typeOfHistory) {
+    throw new Error('The returned history entry does not match your selection.')
+  }
+  return record[typeOfHistory]
+}
+
+export async function getSavedJobAnalysis(historyId, signal) {
+  const analysis = await getHistoryDataById(historyId, 'jobDescriptionAnalysis', signal)
+  if (!Number.isFinite(analysis?.matchScore)) {
     throw new Error('This history entry has no saved job description analysis.')
   }
-  return record.jobDescriptionAnalysis
+  return analysis
+}
+
+export async function getSavedInterview(historyId, signal) {
+  const interview = await getHistoryDataById(historyId, 'interview', signal)
+  if (!Number.isFinite(interview?.finalEvaluation?.overallScore)) {
+    throw new Error('This interview has no saved score yet.')
+  }
+  return { interview, questions: Array.isArray(interview.questions) ? interview.questions : [] }
 }
 
 async function getMetric(endpoint, field, signal) {

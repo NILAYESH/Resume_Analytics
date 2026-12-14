@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { auth } from '../lib/firebase.js'
+import useUserStore from '../stores/userStore.js'
 
 // Start the microphone transcript after the interviewer has finished speaking.
 function presentQuestion(prompt, setAnswer, setError) {
@@ -134,6 +135,7 @@ export function useInterviewSocket(setStage, endInterview) {
     socket.on('all-questions-done', finishInterview)
     socket.on('interview-result', (data) => {
       interviewId.current = null
+      useUserStore.setState({ activityHistory: null, dashboardMetrics: null })
       finishing.current = false
       setResults(data)
       setPending('')
