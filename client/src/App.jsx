@@ -45,9 +45,9 @@ function App() {
   }, [pathname, onInterviewEnded, onInterviewResults])
 
   return (
-    <div className="flex h-dvh w-full min-w-0 items-stretch overflow-hidden">
-      {!(onInterview && ['live', 'ended'].includes(interviewStage)) && <Sidebar className="sticky top-0 self-start" />}
-      <main ref={mainRef} className={`h-dvh min-w-0 flex-1 overflow-x-hidden overflow-y-auto scroll-pt-14 ${onDashboard || onJobFinder || onProfileOrJobAnalysis || onInterviewSetup || onInterviewResults ? 'flex flex-col' : ''}`}>
+    <div data-account-shell className="flex h-dvh w-full min-w-0 items-stretch overflow-hidden">
+      {!(onInterview && ['live', 'ended'].includes(interviewStage)) && <Sidebar className="sticky top-0 self-start overscroll-y-none" />}
+      <main ref={mainRef} className={`h-dvh min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-none scroll-pt-14 ${onDashboard || onJobFinder || onProfileOrJobAnalysis || onInterviewSetup || onInterviewResults ? 'flex flex-col' : ''}`}>
         {!(onInterview && ['ready', 'live', 'ended'].includes(interviewStage)) && (
           <Navbar
             compact={onJobFinder || onProfileOrJobAnalysis || onInterviewSetup || onInterviewResults}

@@ -1,5 +1,6 @@
-import { Pencil, User } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useId } from 'react'
+import { profilePhotoSrc } from '../utils/profilePhoto.js'
 
 export default function ProfilePhotoUploader({
   previewUrl,
@@ -42,23 +43,11 @@ export default function ProfilePhotoUploader({
             isProfile ? 'h-[104px] w-[104px] max-[560px]:h-[88px] max-[560px]:w-[88px]' : 'h-[124px] w-[124px] max-[560px]:h-[104px] max-[560px]:w-[104px]'
           } max-[560px]:border-[2px]`}
         >
-          {previewUrl ? (
-            <img
-              src={previewUrl}
-              alt="Selected profile preview"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <User
-              className={
-                isProfile
-                  ? 'h-[56px] w-[56px] text-white max-[560px]:h-[48px] max-[560px]:w-[48px]'
-                  : 'h-[68px] w-[68px] text-white max-[560px]:h-[58px] max-[560px]:w-[58px]'
-              }
-              strokeWidth={1.8}
-              aria-hidden="true"
-            />
-          )}
+          <img
+            src={profilePhotoSrc(previewUrl)}
+            alt={previewUrl ? 'Selected profile preview' : 'Default profile photo'}
+            className="h-full w-full object-cover"
+          />
         </div>
 
         <label

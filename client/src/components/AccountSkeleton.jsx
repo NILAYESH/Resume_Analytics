@@ -37,7 +37,7 @@ function DetailSkeleton({ page = '/' }) {
 export default function AccountSkeleton({ pathname }) {
   const location = useLocation()
   return (
-    <div className="flex min-h-screen bg-[#f7f7f7]">
+    <div data-account-shell className="flex h-dvh overflow-hidden bg-[#f7f7f7]">
       <div aria-hidden="true" className="w-[18%] shrink-0 border-r-2 border-black bg-[#5fdc98] p-3 sm:p-5">
         <Block className="mb-10 h-12 w-3/4" />
         {[1, 2, 3, 4, 5].map(row => <Block key={row} className="mb-6 h-7 w-full" />)}

@@ -1,7 +1,8 @@
-import { Bell, ChevronDown, Clock3, Code2, LogOut, UserRound } from 'lucide-react'
+import { Bell, ChevronDown, Clock3, Code2, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useUserStore from '../stores/userStore.js'
+import { profilePhotoSrc } from '../utils/profilePhoto.js'
 
 const nameSizeClasses = {
   small: 'text-[clamp(1.4rem,2.2vw,1.8rem)]',
@@ -149,11 +150,7 @@ function AccountBar({ notificationCount }) {
         className="flex min-w-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-black/30 max-[1100px]:gap-2 max-[720px]:gap-1"
       >
         <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-[#111] bg-[#b290ff] max-[1100px]:size-9 max-[720px]:size-8">
-          {user?.imageUrl ? (
-            <img src={user.imageUrl} alt={`${profileName} avatar`} className="h-full w-full object-cover" />
-          ) : (
-            <UserRound aria-hidden="true" className="h-6 w-6 text-[#111]" />
-          )}
+          <img src={profilePhotoSrc(user?.imageUrl)} alt={`${profileName} avatar`} className="h-full w-full object-cover" />
         </span>
         <span className="max-w-56 truncate text-base font-bold text-[#111] max-[1100px]:text-sm max-[720px]:sr-only">
           {profileName}
@@ -229,7 +226,7 @@ const Navbar = ({
           </div>}
           <div className="flex items-center gap-2">
             <div className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden border-2 border-black bg-[#b290ff]">
-              {user?.imageUrl ? <img src={user.imageUrl} alt={`${profileName} avatar`} className="h-full w-full object-cover" /> : <UserRound aria-hidden="true" className="h-5 w-5" />}
+              <img src={profilePhotoSrc(user?.imageUrl)} alt={`${profileName} avatar`} className="h-full w-full object-cover" />
             </div>
             <span className="max-w-40 truncate text-xs font-bold sm:text-sm">{profileName}</span>
             <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0" />

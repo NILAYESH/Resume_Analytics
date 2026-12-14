@@ -479,7 +479,7 @@ function ForgotPassword() {
 
   // MAIN PAGE
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#fdfdfb] font-[Roboto,Arial,Helvetica,sans-serif] max-[900px]:overflow-y-auto">
+    <div className="relative flex min-h-dvh flex-col overflow-x-hidden bg-[#fdfdfb] font-[Roboto,Arial,Helvetica,sans-serif] max-[900px]:overflow-y-auto">
       {/* DOT BACKGROUND */}
       <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(#bcbcbc_1.2px,transparent_1.2px)] [background-size:20px_20px]" />
 
