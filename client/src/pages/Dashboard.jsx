@@ -76,7 +76,7 @@ export default function Dashboard() {
           />
         </div>
 
-        <RecentActivity items={recentActivity(history).slice(0, 2)} />
+          <RecentActivity items={recentActivity(history).slice(0, 2)} className="self-start" />
       </div>
     </div>
   )
