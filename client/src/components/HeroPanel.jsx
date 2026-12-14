@@ -2,12 +2,12 @@ const cardFrameClassName =
   'relative border-[3px] border-[#111] shadow-[8px_8px_0_#111] max-[720px]:shadow-[7px_7px_0_#111] max-[560px]:shadow-[6px_6px_0_#111]'
 
 const panelBaseClassName =
-  'relative flex min-h-[360px] overflow-hidden bg-gradient-to-b from-[#8f6fff] via-[#8a6bf6] to-[#916cf3] p-5 shadow-[8px_8px_0_#111] max-[1100px]:h-[360px] max-[1100px]:min-h-[360px] max-[1100px]:p-6 max-[720px]:hidden'
+  'relative flex min-h-[clamp(14rem,40dvh,22.5rem)] overflow-hidden bg-gradient-to-b from-[#8f6fff] via-[#8a6bf6] to-[#916cf3] p-5 shadow-[8px_8px_0_#111] max-[900px]:hidden'
 
 const panelCopyClassName = 'relative z-10 max-w-[340px]'
 
 const heroTitleClassName =
-  'm-0 text-[clamp(2.35rem,2.7vw,3.2rem)] font-black leading-[0.9] tracking-[-0.09em] text-[#111] uppercase max-[1100px]:text-[clamp(2.7rem,6vw,4rem)]'
+  'm-0 text-[clamp(2.35rem,2.7vw,3.2rem)] font-black leading-[0.9] tracking-[-0.09em] text-[#111] uppercase max-[1100px]:text-[clamp(2rem,4vw,3.2rem)]'
 
 const heroHighlightClassName =
   'mt-1 w-fit bg-white px-[0.18em] py-[0.02em] shadow-[4px_4px_0_#111] max-[560px]:mt-1 max-[560px]:shadow-[3px_3px_0_#111]'
@@ -36,13 +36,13 @@ const signupDescriptionClassName =
   'min-w-0 max-w-[360px] text-[1.08rem] leading-[1.45] text-white max-[1100px]:max-w-[330px] max-[1100px]:text-[1rem] max-[720px]:text-[0.92rem]'
 
 const compactSignupHeroClassName =
-  'relative min-h-[590px] overflow-visible pt-[112px] max-[1100px]:min-h-[520px] max-[1100px]:pt-[96px] max-[720px]:hidden'
+  'relative flex min-w-0 flex-1 items-center overflow-visible max-[900px]:hidden'
 
 const compactSignupContentBoxClassName =
   'relative z-10 w-fit max-w-full min-w-0 border-[3px] border-[#111] bg-[#6f4be4] px-7 py-6 shadow-[5px_5px_0_#111] max-[1100px]:max-w-[calc(100%-14px)] max-[1100px]:px-6 max-[1100px]:py-5 max-[720px]:max-w-[calc(100%-14px)] max-[720px]:px-5 max-[720px]:py-5 max-[560px]:px-4 max-[560px]:py-4'
 
 const compactSignupTitleClassName =
-  'm-0 max-w-full text-[clamp(1.9rem,4.2vw,4rem)] font-black leading-[0.88] tracking-[-0.1em] text-white uppercase max-[1100px]:text-[clamp(1.85rem,4.9vw,3.6rem)] max-[720px]:text-[clamp(1.75rem,6.6vw,3rem)]'
+  'm-0 max-w-full text-[clamp(1.9rem,4.2vw,4rem)] font-black leading-[0.88] tracking-[-0.1em] text-white uppercase max-[1100px]:text-[clamp(1.85rem,4vw,3.6rem)] max-[720px]:text-[clamp(1.75rem,6.6vw,3rem)]'
 
 const compactSignupAceClassName = 'mt-1.5 block w-fit max-w-full text-black max-[560px]:mt-1'
 
@@ -58,13 +58,13 @@ const compactSignupDescriptionClassName =
   'min-w-0 max-w-[320px] text-[0.9rem] leading-[1.42] text-white max-[1100px]:max-w-[290px] max-[1100px]:text-[0.86rem] max-[720px]:text-[0.82rem]'
 
 const profileSignupHeroClassName =
-  'relative min-h-[500px] overflow-visible pt-[92px] max-[1100px]:min-h-[450px] max-[1100px]:pt-[82px] max-[720px]:hidden'
+  'relative min-h-[clamp(18rem,55dvh,31.25rem)] overflow-visible pt-[clamp(1.25rem,10dvh,5.75rem)] max-[900px]:hidden'
 
 const profileSignupContentBoxClassName =
   'relative z-10 w-fit max-w-full min-w-0 border-[3px] border-[#111] bg-[#6f4be4] px-5 py-4 shadow-[4px_4px_0_#111] max-[1100px]:max-w-[calc(100%-12px)] max-[1100px]:px-5 max-[1100px]:py-4 max-[720px]:max-w-[calc(100%-12px)] max-[720px]:px-4 max-[720px]:py-4 max-[560px]:px-3.5 max-[560px]:py-3.5'
 
 const profileSignupTitleClassName =
-  'm-0 max-w-full text-[clamp(1.6rem,3.4vw,3rem)] font-black leading-[0.88] tracking-[-0.1em] text-white uppercase max-[1100px]:text-[clamp(1.55rem,4vw,2.7rem)] max-[720px]:text-[clamp(1.45rem,5.2vw,2.4rem)]'
+  'm-0 max-w-full text-[clamp(1.6rem,3.4vw,3rem)] font-black leading-[0.88] tracking-[-0.1em] text-white uppercase max-[1100px]:text-[clamp(1.55rem,3.3vw,2.7rem)] max-[720px]:text-[clamp(1.45rem,5.2vw,2.4rem)]'
 
 const profileSignupAceClassName = 'mt-1 block w-fit max-w-full text-black max-[560px]:mt-0.5'
 
@@ -85,7 +85,7 @@ function joinClassNames(...classNames) {
 
 function SignupHero({ className }) {
   return (
-    <section className={joinClassNames(signupHeroClassName, className)}>
+    <section data-page-reveal="auth-intro" className={joinClassNames(signupHeroClassName, className)}>
       <div className="relative z-10 pl-[30px] max-[1100px]:pl-[18px]">
         <div className={signupContentBoxClassName}>
           <h1 className={signupTitleClassName}>
@@ -162,6 +162,7 @@ function CompactSignupHero({ className, density = 'compact' }) {
 
   return (
     <section
+      data-page-reveal="auth-intro"
       className={joinClassNames(
         isProfile ? profileSignupHeroClassName : compactSignupHeroClassName,
         className,
@@ -170,7 +171,7 @@ function CompactSignupHero({ className, density = 'compact' }) {
       <div
         className={joinClassNames(
           'relative z-10',
-          isProfile ? 'pl-[16px] max-[1100px]:pl-[12px]' : 'pl-[90px] max-[1100px]:pl-[16px]',
+          isProfile ? 'pl-[16px] max-[1100px]:pl-[12px]' : 'w-full pl-[90px] max-[1100px]:pl-[16px]',
         )}
       >
         <div className={isProfile ? profileSignupContentBoxClassName : compactSignupContentBoxClassName}>
@@ -266,7 +267,7 @@ export default function HeroPanel({ variant = 'login', className, children, dens
   }
 
   return (
-    <aside className={`${cardFrameClassName} ${panelBaseClassName}`}>
+    <aside data-page-reveal="auth-intro" className={`${cardFrameClassName} ${panelBaseClassName}`}>
       <span
         aria-hidden="true"
         className="absolute right-[50px] top-[82px] h-5 w-5 rotate-45 border-[4px] border-[#111] bg-[#ffe13a] shadow-[4px_4px_0_rgba(17,17,17,0.35)] max-[1100px]:right-[50px] max-[1100px]:top-[82px] max-[720px]:right-6 max-[720px]:top-[26px] max-[720px]:h-[18px] max-[720px]:w-[18px] max-[560px]:right-[18px] max-[560px]:top-5 max-[560px]:h-4 max-[560px]:w-4 max-[560px]:border-[3px]"

@@ -1,5 +1,4 @@
-import PageHeading from '../components/PageHeading.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import AnalysisSummaryCard from '../components/AnalysisSummaryCard.jsx'
 import AreasToImprove from '../components/AreasToImprove.jsx'
@@ -10,26 +9,16 @@ import useUserStore from '../stores/userStore.js'
 import { getSavedJobAnalysis } from '../services/dashboardApi.js'
 
 const FIRST_PAGE_ROUTE = '/jobDescription'
+const compactAnalysisMedia = '(max-width: 72rem), (max-height: 43rem)'
 
-// fade + slide-up used when the page opens, staggered with `delay` (ms)
-function Reveal({ delay = 0, className = '', children }) {
-  const [shown, setShown] = useState(false)
+function subscribeToAnalysisSize(onChange) {
+  const query = window.matchMedia(compactAnalysisMedia)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setShown(true))
-    return () => cancelAnimationFrame(frame)
-  }, [])
-
-  return (
-    <div
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
-        shown ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-      } ${className}`}
-    >
-      {children}
-    </div>
-  )
+function isCompactAnalysis() {
+  return window.matchMedia(compactAnalysisMedia).matches
 }
 
 // dot grid + lavender block from the reference (wide screens only)
@@ -49,28 +38,28 @@ function Decorations() {
 }
 
 function AnalysisResults({ data }) {
+  const compact = useSyncExternalStore(subscribeToAnalysisSize, isCompactAnalysis)
   return (
-    <div className="relative z-10 flex flex-col gap-6 lg:min-h-0 lg:flex-1">
-      <Reveal className="shrink-0">
+    <div className="relative z-10 flex flex-1 flex-col gap-[clamp(0.5rem,2dvh,1.25rem)]">
+      <div className="shrink-0">
         <AnalysisSummaryCard
           matchScore={data.matchScore}
           company={data.company || 'Company unspecified'}
           role={data.title || data.role || 'Role unspecified'}
           summary={data.summary || 'No summary provided.'}
         />
-      </Reveal>
+      </div>
 
-      <Reveal
-        delay={120}
-        className="grid gap-6 lg:min-h-0 lg:flex-[313_1_0%] lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)]"
+      <div
+        className={`grid gap-[clamp(0.5rem,2dvh,1.25rem)] min-[72rem]:grid-cols-2 ${compact ? 'items-start' : 'flex-1'}`}
       >
-        <AreasToImprove items={data.missingKeywords ?? data.improvements} />
-        <WhatsWorkingWell items={data.matchedKeywords ?? data.strengths} />
-      </Reveal>
+        <AreasToImprove compact={compact} items={data.missingKeywords ?? data.improvements} />
+        <WhatsWorkingWell compact={compact} items={data.matchedKeywords ?? data.strengths} />
+      </div>
 
-      <Reveal delay={240} className="flex min-h-0 flex-col lg:flex-[220_1_0%]">
-        <Suggestions items={data.suggestions} className="flex-1" />
-      </Reveal>
+      <div>
+        <Suggestions compact={compact} items={data.suggestions} />
+      </div>
     </div>
   )
 }
@@ -130,7 +119,7 @@ export default function JobDescriptionAnalysis({ analysis, firstPageRoute = FIRS
   }
 
   return (
-    <div className="relative isolate flex min-h-[calc(100dvh-10.5rem)] w-full min-w-0 flex-1 flex-col overflow-x-hidden bg-[#f7f7f7] px-4 pb-8 text-[#111] sm:px-6 lg:pr-8">
+    <div className="relative isolate flex w-full min-w-0 flex-1 flex-col overflow-x-clip bg-[#f7f7f7] px-2.5 pb-3 text-[#111] sm:px-6 lg:pr-8">
       <Decorations />
       {historyId
         ? <SavedAnalysis key={`${userId}-${historyId}`} historyId={historyId} />

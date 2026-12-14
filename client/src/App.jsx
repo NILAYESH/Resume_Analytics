@@ -7,8 +7,13 @@ import useUserStore from './stores/userStore.js'
 function App() {
   const { pathname } = useLocation()
   const onDashboard = pathname === '/'
+  const onJobFinder = pathname.replace(/\/$/, '').toLowerCase() === '/jobfinder'
+  const onProfileOrJobAnalysis = /^\/(?:profile\/?$|jdAnalysis\/?$|jobDescription(?:\/|$))/i.test(pathname)
   const [interviewStage, setInterviewStage] = useState(null)
   const onInterview = pathname.replace(/\/$/, '') === '/interview'
+  const onInterviewSetup = onInterview && (interviewStage === null || interviewStage === 'setup')
+  const onInterviewEnded = onInterview && interviewStage === 'ended'
+  const onInterviewResults = onInterview && interviewStage === 'results'
   const mainRef = useRef(null)
 
   useEffect(() => {
@@ -36,13 +41,19 @@ function App() {
 
   useLayoutEffect(() => {
     mainRef.current.scrollTop = 0
-  }, [pathname])
+  }, [pathname, onInterviewEnded, onInterviewResults])
 
   return (
     <div className="flex h-dvh w-full min-w-0 items-stretch overflow-hidden">
       {!(onInterview && ['live', 'ended'].includes(interviewStage)) && <Sidebar className="sticky top-0 self-start" />}
-      <main ref={mainRef} className={`h-dvh min-w-0 flex-1 overflow-x-hidden ${onDashboard ? 'overflow-y-hidden' : 'overflow-y-auto'} scroll-pt-14`}>
-        {!(onInterview && ['ready', 'live'].includes(interviewStage)) && <Navbar />}
+      <main ref={mainRef} className={`h-dvh min-w-0 flex-1 overflow-x-hidden overflow-y-auto scroll-pt-14 ${onDashboard || onJobFinder || onProfileOrJobAnalysis || onInterviewSetup || onInterviewResults ? 'flex flex-col' : ''}`}>
+        {!(onInterview && ['ready', 'live', 'ended'].includes(interviewStage)) && (
+          <Navbar
+            compact={onJobFinder || onProfileOrJobAnalysis || onInterviewSetup || onInterviewResults}
+            subtitle={onInterviewResults ? '' : undefined}
+            className={onDashboard ? 'shrink-0 max-[900px]:min-h-24' : onJobFinder ? '[@media(max-height:36rem)]:[&_.heading>div>p:first-child]:hidden [@media(min-width:721px)_and_(max-width:900px)]:[&_.heading>div>p:first-child]:hidden' : undefined}
+          />
+        )}
         <Suspense fallback={<div>Loading...</div>}>
           <Outlet context={{ setInterviewStage }} />
         </Suspense>

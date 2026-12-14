@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import EndConfirmDialog from '../components/EndConfirmDialog.jsx'
 import GuideModal from '../components/GuideModal.jsx'
@@ -8,7 +8,6 @@ import InterviewResults from '../components/InterviewResults.jsx'
 import InterviewTopBar from '../components/InterviewTopBar.jsx'
 import QuestionPanel from '../components/QuestionPanel.jsx'
 import ReadyPanel from '../components/ReadyPanel.jsx'
-import ResultsDecorations from '../components/ResultsDecorations.jsx'
 import SetupSteps, { steps } from '../components/SetupSteps.jsx'
 import VideoStage from '../components/VideoStage.jsx'
 import { useInterviewSocket } from '../socket/socket.js'
@@ -21,6 +20,122 @@ import { useInterviewSocket } from '../socket/socket.js'
 const initialChecks = Object.fromEntries(steps.map(({ id }) => [id, { status: 'pending', detail: '', info: '' }]))
 
 const INTERVIEW_TITLE = 'Software Developer Interview'
+const mobileViewport = '(width < 426px)'
+
+const guidelinesLayout = `
+  .interview-guidelines [role="dialog"] {
+    --guide-row-icon: clamp(1.125rem, 4dvh, 2rem);
+    width: min(100%, 64rem);
+    min-height: 0;
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    padding: clamp(0.5rem, 1.6dvh, 1.125rem);
+  }
+
+  .interview-guidelines #guide-title {
+    font-size: clamp(1rem, 3dvh, 1.25rem);
+    line-height: 1.2;
+  }
+
+  .interview-guidelines [role="dialog"] > div:has(> h2) > div {
+    width: clamp(1.375rem, 4.5dvh, 2.5rem);
+    height: clamp(1.375rem, 4.5dvh, 2.5rem);
+  }
+
+  .interview-guidelines [role="dialog"] > div:has(> h2) > div > svg {
+    width: 65%;
+    height: 65%;
+  }
+
+  .interview-guidelines [role="dialog"] > ol {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-block: clamp(0.375rem, 1dvh, 0.75rem);
+    overflow-y: auto;
+    padding: 0;
+    scrollbar-width: thin;
+  }
+
+  .interview-guidelines [role="dialog"] > ol > li {
+    gap: 0.5rem;
+    border: 0;
+    border-bottom: 1px solid rgb(17 17 17 / 25%);
+    padding: clamp(0.125rem, calc(1.7dvh - 0.42rem), 0.5rem) 0.5rem;
+    line-height: 1.3;
+  }
+
+  .interview-guidelines [role="dialog"] > ol > li:last-child {
+    border-bottom: 0;
+  }
+
+  .interview-guidelines [role="dialog"] > ol > li > span:first-child {
+    width: var(--guide-row-icon);
+    height: var(--guide-row-icon);
+  }
+
+  .interview-guidelines [role="dialog"] > ol > li > span:first-child > svg:first-child {
+    width: 65%;
+    height: 65%;
+  }
+
+  .interview-guidelines [role="dialog"] > ol > li > span[aria-hidden="true"] {
+    display: none;
+  }
+
+  .interview-guidelines [role="dialog"] > ol > li > span:last-child {
+    font-size: clamp(0.75rem, 1.6dvh, 0.875rem);
+  }
+
+  .interview-guidelines [role="dialog"] > ol strong {
+    display: inline;
+    font-size: clamp(0.75rem, 2dvh, 0.9rem);
+    margin-inline-end: 0.3rem;
+    line-height: inherit;
+  }
+
+  .interview-guidelines [role="dialog"] > ol strong + span {
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .interview-guidelines [role="dialog"] > :is(div:has(> h2), button:last-child) {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 30rem) {
+    .interview-guidelines [role="dialog"] > div:has(> h2) > div,
+    .interview-guidelines [role="dialog"] > ol > li > span:first-child {
+      display: none;
+    }
+
+    .interview-guidelines [role="dialog"] > div:has(> h2) {
+      padding-inline: 2rem;
+    }
+
+    .interview-guidelines [role="dialog"] > ol > li {
+      padding-block: 0.25rem;
+      line-height: 1.25;
+    }
+
+    .interview-guidelines [role="dialog"] > ol strong {
+      font-size: 0.78rem;
+    }
+  }
+`
+
+function subscribeToMobileViewport(onChange) {
+  const query = window.matchMedia(mobileViewport)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+function isMobileViewport() {
+  return window.matchMedia(mobileViewport).matches
+}
 
 function errorMessage(error, kind) {
   if (kind === 'screenShare' && (error?.name === 'AbortError' || error?.name === 'NotAllowedError')) return 'Screen sharing was cancelled. Select a screen or window to complete this check.'
@@ -46,6 +161,10 @@ export default function InterviewPage() {
   const [stage, setStage] = useState('setup')
   const [showGuide, setShowGuide] = useState(true)
   const [guideMode, setGuideMode] = useState('quick')
+  const [mobileNoticeAccepted, setMobileNoticeAccepted] = useState(false)
+  const mobileViewportMatches = useSyncExternalStore(subscribeToMobileViewport, isMobileViewport)
+  const showMobileNotice = stage === 'setup' && mobileViewportMatches && !mobileNoticeAccepted
+  const showSetupDialog = showGuide || showMobileNotice
   const [checks, setChecks] = useState(initialChecks)
   const [expanded, setExpanded] = useState(null)
   const [running, setRunning] = useState(null)
@@ -58,6 +177,7 @@ export default function InterviewPage() {
   const [sessionError, setSessionError] = useState('')
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [showEndConfirm, setShowEndConfirm] = useState(false)
+  const [autoSubmitted, setAutoSubmitted] = useState(false)
   const [guidelinesAccepted, setGuidelinesAccepted] = useState(false)
   const closeRef = useRef(null)
   const restoreFocus = useRef(null)
@@ -72,7 +192,9 @@ export default function InterviewPage() {
   const previewRequestRef = useRef(false)
   const mounted = useRef(false)
   const liveStartedAtRef = useRef(null)
-  const completed = steps.filter(({ id }) => checks[id].status === 'success').length
+  const requiredSteps = mobileViewportMatches ? steps.filter(({ id }) => id !== 'screenShare') : steps
+  const completed = requiredSteps.filter(({ id }) => checks[id].status === 'success').length
+  const setupComplete = completed === requiredSteps.length
 
   useEffect(() => {
     setInterviewStage(stage)
@@ -81,12 +203,18 @@ export default function InterviewPage() {
   useEffect(() => () => setInterviewStage(null), [setInterviewStage])
 
   const closeGuide = useCallback(() => {
+    if (showMobileNotice) {
+      setMobileNoticeAccepted(true)
+      setGuideMode('quick')
+      setShowGuide(true)
+      return
+    }
     setShowGuide(false)
     if (guideMode === 'guidelines') setStage('setup')
-  }, [guideMode])
+  }, [guideMode, showMobileNotice])
 
   useEffect(() => {
-    if (!showGuide) return undefined
+    if (!showSetupDialog) return undefined
     restoreFocus.current = document.activeElement
     closeRef.current?.focus()
     const onKey = (event) => {
@@ -106,7 +234,7 @@ export default function InterviewPage() {
       window.removeEventListener('keydown', onKey)
       restoreFocus.current?.focus?.()
     }
-  }, [showGuide, closeGuide])
+  }, [showSetupDialog, closeGuide])
 
   const setResult = useCallback((id, status, detail = '', info = '') => {
     setChecks((current) => ({ ...current, [id]: { status, detail, info } }))
@@ -115,7 +243,7 @@ export default function InterviewPage() {
   const finishCheck = useCallback((id, detail, info = '') => setResult(id, 'success', detail, info), [setResult])
 
   const openInterviewGuidelines = () => {
-    if (completed !== 5) return
+    if (!setupComplete) return
     stopMicTest()
     setGuidelinesAccepted(false)
     setGuideMode('guidelines')
@@ -152,9 +280,9 @@ export default function InterviewPage() {
   }
 
   const acknowledgeGuidelines = async () => {
-    if (completed !== 5) {
+    if (!setupComplete) {
       closeGuide()
-      setSessionError('Complete all five device checks before continuing.')
+      setSessionError('Complete all required device checks before continuing.')
       return
     }
     setGuidelinesAccepted(true)
@@ -166,13 +294,17 @@ export default function InterviewPage() {
   const startInterview = async () => {
     if (startInProgressRef.current || stage !== 'ready') return
     if (previewRequestRef.current) return
+    if (!setupComplete) {
+      setStage('setup')
+      return
+    }
     stopMicTest()
     startInProgressRef.current = true
     setSessionError('')
     let newlyAcquiredVideo = null
     let microphoneStream = null
     try {
-      if (!guidelinesAccepted || completed !== 5) throw new Error('Please complete the setup and acknowledge the interview guidelines before starting.')
+      if (!guidelinesAccepted) throw new Error('Please complete the setup and acknowledge the interview guidelines before starting.')
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new DOMException('Device access requires a supported browser on HTTPS or localhost.', 'NotSupportedError')
       let cameraTrack = previewStreamRef.current?.getVideoTracks().find((track) => track.readyState === 'live')
       if (!cameraTrack) {
@@ -229,6 +361,19 @@ export default function InterviewPage() {
   }, [])
 
   const interview = useInterviewSocket(setStage, endInterview)
+  const { finishInterview } = interview
+
+  useEffect(() => {
+    if (stage !== 'live') return undefined
+
+    const handleVisibilityChange = () => {
+      if (document.hidden && finishInterview()) setAutoSubmitted(true)
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    handleVisibilityChange()
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [stage, finishInterview])
 
   useEffect(() => {
     const videoElement = videoRef.current
@@ -425,16 +570,31 @@ export default function InterviewPage() {
 
   const cameraActive = Boolean(previewStream?.getVideoTracks().some((track) => track.readyState === 'live'))
   const duration = formatDuration(elapsedSeconds)
+  const submissionNotice = autoSubmitted ? 'Auto-submitted after leaving the interview page.' : ''
+  const isSetup = stage === 'setup'
+  const isReadyOrLive = stage === 'ready' || stage === 'live'
+  const isEnded = stage === 'ended'
+  const isResults = stage === 'results'
   const inSession = stage === 'guidelines' || stage === 'ready' || stage === 'live'
+  const sectionSpacing = isSetup
+    ? 'flex-1 shrink-0 py-[clamp(0.5rem,1.5dvh,0.875rem)]'
+    : isReadyOrLive
+      ? 'flex h-dvh min-h-[30rem] flex-col py-[clamp(0.75rem,2dvh,1.5rem)]'
+      : isEnded
+        ? 'flex min-h-dvh flex-col py-3'
+        : isResults
+          ? 'flex flex-1 flex-col py-[clamp(0.5rem,1.5dvh,1rem)] max-[350px]:px-2'
+          : 'min-h-[calc(100dvh-3.5rem)] pt-3 pb-4'
+  const fillsPage = isReadyOrLive || isEnded || isResults
 
   return (
-    <section className={`relative min-h-[calc(100dvh-3.5rem)] px-3 pt-3 text-[#111] sm:px-4 md:px-5 lg:px-6 ${stage === 'live' ? 'pb-8' : 'pb-4'} ${stage === 'setup' || stage === 'results' ? 'bg-[#fffeFB]' : 'bg-[#f5f3ed]'} ${inSession ? 'overflow-hidden' : ''}`}>
-      {inSession && <InterviewDecorations />}
-      {stage === 'results' && <ResultsDecorations />}
+    <section className={`relative px-3 text-[#111] sm:px-4 md:px-5 lg:px-6 ${sectionSpacing} ${isSetup || stage === 'results' ? 'bg-[#fffeFB]' : 'bg-[#f5f3ed]'}`}>
+      {inSession && <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"><InterviewDecorations /></div>}
 
-      <div className={`relative ${showGuide ? 'pointer-events-none select-none blur-[3px]' : ''}`} aria-hidden={showGuide}>
-        {stage === 'setup' && (
+      <div className={`relative ${fillsPage ? 'flex min-h-0 flex-1 flex-col' : ''} ${showSetupDialog ? 'pointer-events-none select-none blur-[3px]' : ''}`} aria-hidden={showSetupDialog}>
+        {isSetup && (
           <SetupSteps
+            requiredSteps={requiredSteps}
             completed={completed}
             checks={checks}
             expanded={expanded}
@@ -451,27 +611,29 @@ export default function InterviewPage() {
           />
         )}
 
-        {stage !== 'setup' && (
-          <div className={`mx-auto flex w-full max-w-[1600px] flex-col gap-3 ${stage === 'live' ? 'min-h-[calc(100dvh-2.75rem)] md:h-[calc(100dvh-2.75rem)] md:min-h-[34rem]' : stage === 'results' ? '' : 'md:h-[calc(100dvh-5.25rem)] md:min-h-[34rem]'}`}>
+        {!isSetup && (
+          <div className={`mx-auto flex w-full flex-col gap-3 ${isResults ? '' : 'max-w-[1600px]'} ${fillsPage ? 'min-h-0 flex-1' : 'md:h-[calc(100dvh-5.25rem)] md:min-h-[34rem]'}`}>
             {stage === 'ended' ? (
-              <InterviewEnded duration={duration} error={interview.error} onRetry={interview.connected && !interview.pending ? interview.finishInterview : null} />
+              <InterviewEnded duration={duration} submissionNotice={submissionNotice} error={interview.error} onRetry={interview.connected && !interview.pending ? finishInterview : null} />
             ) : stage === 'results' ? (
-              <InterviewResults results={interview.results} duration={duration} />
+              <InterviewResults results={interview.results} duration={duration} submissionNotice={submissionNotice} />
             ) : (
               <>
                 <InterviewTopBar status={stage} interviewTitle={INTERVIEW_TITLE} durationLabel={duration} />
-                <div className={`flex min-h-0 flex-col gap-3 md:flex-1 md:gap-0 ${stage === 'live' ? 'flex-1 justify-between' : ''}`}>
-                  <VideoStage
-                    frameRef={videoFrameRef}
-                    videoRef={videoRef}
-                    stage={stage}
-                    stream={previewStream}
-                    cameraActive={cameraActive}
-                    previewLoading={previewLoading}
-                    cameraError={cameraError}
-                    onRetry={beginCameraPreview}
-                    onToggleFullscreen={toggleFullscreen}
-                  />
+                <div className="grid min-h-0 flex-1 grid-rows-[minmax(10rem,1fr)_auto] gap-[clamp(0.75rem,2dvh,1.25rem)]">
+                  <div className="flex min-h-0 flex-col [&>div]:flex-1 [&>div>div]:aspect-auto [&>div>div]:h-full">
+                    <VideoStage
+                      frameRef={videoFrameRef}
+                      videoRef={videoRef}
+                      stage={stage}
+                      stream={previewStream}
+                      cameraActive={cameraActive}
+                      previewLoading={previewLoading}
+                      cameraError={cameraError}
+                      onRetry={beginCameraPreview}
+                      onToggleFullscreen={toggleFullscreen}
+                    />
+                  </div>
                   {stage === 'live' ? (
                     <QuestionPanel
                       {...interview.question}
@@ -491,16 +653,19 @@ export default function InterviewPage() {
         )}
       </div>
 
-      {showGuide && (
-        <GuideModal
-          guideMode={guideMode}
-          closeRef={closeRef}
-          onClose={closeGuide}
-          onAcknowledge={acknowledgeGuidelines}
-        />
+      {showSetupDialog && (
+        <div className={guideMode === 'guidelines' ? 'interview-guidelines' : undefined}>
+          {guideMode === 'guidelines' && <style>{guidelinesLayout}</style>}
+          <GuideModal
+            guideMode={showMobileNotice ? 'mobile' : guideMode}
+            closeRef={closeRef}
+            onClose={closeGuide}
+            onAcknowledge={acknowledgeGuidelines}
+          />
+        </div>
       )}
 
-      {showEndConfirm && <EndConfirmDialog onKeep={() => setShowEndConfirm(false)} onEnd={interview.finishInterview} />}
+      {showEndConfirm && <EndConfirmDialog onKeep={() => setShowEndConfirm(false)} onEnd={finishInterview} />}
     </section>
   )
 }

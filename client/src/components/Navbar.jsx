@@ -192,6 +192,7 @@ const Navbar = ({
   showStatus = true,
   showDuration = true,
   notificationCount = 2,
+  compact = false,
   className = '',
 }) => {
   const { pathname } = useLocation()
@@ -199,7 +200,7 @@ const Navbar = ({
   const pageHeading = getPageHeading(pathname)
   const profileName = user?.fullName || 'Candidate'
   const greetingName = (profileName.trim().split(/\s+/)[0] || 'Candidate').toUpperCase()
-  const selectedNameSize = nameSizeClasses.large
+  const selectedNameSize = compact ? 'text-[clamp(1.05rem,min(4vw,6dvh),2.5rem)]' : nameSizeClasses.large
   const routeSubtitle = pageHeading ? pageHeading.subtitle : defaultSubtitle
 
   /* ---------------------------------------------------------------- interview */
@@ -256,6 +257,8 @@ const Navbar = ({
   /* ------------------------------------------------------------------ default */
   const headingTitle = title || pageHeading?.title
   const headingSubtitle = subtitle ?? routeSubtitle
+  const headerSpacing = compact ? 'shrink-0 pb-[clamp(0.5rem,1.6dvh,0.875rem)]' : 'min-h-[10.5rem] max-[720px]:min-h-24'
+  const headingSpacing = compact ? 'mt-[clamp(0.5rem,2dvh,1rem)] pr-2' : 'mt-5 max-[720px]:mt-2'
 
   const titleLabel = (
     <p className={`mb-2 w-fit max-w-full border-[3px] border-[#111] bg-[#b290ff] px-3 py-1 ${selectedNameSize} font-black uppercase leading-none tracking-tight text-[#111] shadow-[5px_5px_0_#111]`}>
@@ -264,8 +267,8 @@ const Navbar = ({
   )
 
   return (
-    <div className={`pointer-events-none relative z-30 flex min-h-[10.5rem] w-full min-w-0 items-start justify-between text-black max-[720px]:min-h-24 ${className}`}>
-      <div className="heading mt-5 flex min-w-0 flex-1 items-start pl-6 max-[720px]:mt-2 max-[720px]:pl-3">
+    <div className={`pointer-events-none relative z-30 flex w-full min-w-0 items-start justify-between text-black ${headerSpacing} ${className}`}>
+      <div data-page-reveal="heading" className={`heading flex min-w-0 flex-1 items-start pl-6 max-[720px]:pl-3 ${headingSpacing}`}>
         <div className="flex min-w-0 flex-col items-start gap-1">
           {headingTitle ? (
             <>
@@ -294,7 +297,7 @@ const Navbar = ({
             </>
           )}
           {headingSubtitle && (
-            <p className="text-[clamp(0.8rem,1vw,1rem)] font-medium leading-snug">
+            <p className={`text-[clamp(0.8rem,1vw,1rem)] font-medium leading-snug ${compact ? 'max-[350px]:sr-only' : ''}`}>
               {headingSubtitle}
             </p>
           )}

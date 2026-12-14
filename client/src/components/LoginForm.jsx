@@ -103,7 +103,7 @@ export default function LoginForm() {
       >
         WELCOME BACK
       </h2>
-      <p className="relative z-10 mb-[15px] mt-[7px] text-[clamp(0.92rem,0.98vw,1.05rem)] leading-[1.45] text-[#111] max-[720px]:mb-4 max-[720px]:mt-[7px] max-[720px]:text-[0.9rem] max-[560px]:mb-3.5 max-[560px]:mt-[6px] max-[560px]:text-[0.84rem]">
+      <p className="relative z-10 mb-[clamp(0.5rem,1.65dvh,0.9375rem)] mt-[7px] text-[clamp(0.92rem,0.98vw,1.05rem)] leading-[1.45] text-[#111] max-[720px]:mb-4 max-[720px]:mt-[7px] max-[720px]:text-[0.9rem] max-[560px]:mb-3.5 max-[560px]:mt-[6px] max-[560px]:text-[0.84rem]">
         Log in to continue your journey
       </p>
 
@@ -135,7 +135,7 @@ export default function LoginForm() {
           error={showPasswordError ? errors.password : ''}
         />
 
-        <div className="mb-3 flex justify-end max-[720px]:mb-3 max-[560px]:mb-[10px]">
+        <div className="mb-3 flex justify-end max-[720px]:mb-3 max-[560px]:mb-[10px] [@media(max-height:580px)_and_(max-width:560px)]:!mb-1.5">
           <a
             href="#forgot-password"
             onClick={handlePlaceholderAction('Password reset is not wired up yet.')}
@@ -150,7 +150,7 @@ export default function LoginForm() {
           <ArrowRight size={32} aria-hidden="true" />
         </BrutalistButton>
 
-        <div className="my-4 flex items-center gap-5 max-[720px]:my-[14px] max-[720px]:gap-3 max-[560px]:my-[12px] max-[560px]:gap-2.5">
+        <div className="my-[clamp(0.5rem,1.75dvh,1rem)] flex items-center gap-5 max-[720px]:gap-3 max-[560px]:gap-2.5">
           <span className="h-[2px] flex-1 bg-[rgba(17,17,17,0.55)]" />
           <strong className="text-[1.1rem] font-black max-[720px]:text-[0.9rem] max-[560px]:text-[0.8rem]">
             OR
@@ -160,7 +160,7 @@ export default function LoginForm() {
 
         <GoogleButton disabled={busy} onClick={() => signIn(googleSignIn)} text="Continue with Google" />
 
-        <p className="mt-3 text-center text-[0.88rem] max-[720px]:mt-[11px] max-[720px]:text-[0.86rem] max-[560px]:mt-[9px] max-[560px]:text-[0.8rem]">
+        <p className="mt-3 text-center text-[0.88rem] max-[720px]:mt-[11px] max-[720px]:text-[0.86rem] max-[560px]:mt-[9px] max-[560px]:text-[0.8rem] [@media(max-height:580px)_and_(max-width:560px)]:!mt-1.5">
           Don&apos;t have an account?{' '}
           <Link
             to="/signup"
@@ -171,7 +171,7 @@ export default function LoginForm() {
         </p>
 
         <p
-          className="mt-2.5 min-h-[1.5em] text-center text-[0.86rem] font-bold text-[#111] max-[720px]:mt-2 max-[720px]:text-[0.8rem] max-[560px]:mt-1.5 max-[560px]:text-[0.75rem]"
+          className="mt-2.5 min-h-[1.5em] text-center text-[0.86rem] font-bold text-[#111] max-[720px]:mt-2 max-[720px]:text-[0.8rem] max-[560px]:mt-1.5 max-[560px]:text-[0.75rem] max-[560px]:empty:!mt-0 max-[560px]:empty:min-h-0"
           aria-live="polite"
         >
           {statusMessage || ({

@@ -1,5 +1,6 @@
 import { Outlet, useLocation, useNavigation, useRevalidator } from 'react-router-dom'
 import { hasAccountData } from './ProtectedRoute.js'
+import usePageReveal from '../hooks/usePageReveal.js'
 
 function Block({ className }) {
   return <span aria-hidden="true" className={'block bg-black/15 motion-safe:animate-pulse ' + className} />
@@ -58,6 +59,7 @@ export default function AccountSkeleton({ pathname }) {
 export function PendingAccountLayout() {
   const navigation = useNavigation()
   const current = useLocation()
+  usePageReveal(current.pathname)
   const revalidator = useRevalidator()
   const pending = navigation.location ?? (revalidator.state === 'loading' ? current : null)
   if (pending && !/^\/(login|signup)\/?$/i.test(pending.pathname) && !hasAccountData(pending.pathname)) {
