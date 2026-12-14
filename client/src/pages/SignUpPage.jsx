@@ -328,7 +328,7 @@ export default function SignUpPage() {
   const buttonLabel = { email: 'Send OTP', otp: 'Verify OTP', profile: 'Create account' }[step]
 
   return (
-    <div data-auth-page className={isProfileStep ? profilePageClassName : pageClassName}>
+    <div className={isProfileStep ? profilePageClassName : pageClassName}>
       <div
         aria-hidden="true"
         className={isProfileStep ? profileTopRightDotsClassName : topRightDotsClassName}

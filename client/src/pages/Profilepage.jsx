@@ -3,6 +3,7 @@ import { Activity, CalendarDays, Flame, LogOut, Pencil } from "lucide-react";
 
 import { Navigate, useNavigate } from "react-router-dom";
 import useUserStore from "../stores/userStore.js";
+import { hasCustomProfilePhoto, profilePhotoSrc } from "../utils/profilePhoto.js";
 
 const GENDER_OPTIONS = ["Male", "Female", "Other", "Prefer not to say"];
 const BIO_MAX = 300;
@@ -15,14 +16,6 @@ const formatDate = (iso) => {
     ? ""
     : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 };
-
-const getInitials = (name = "") =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
 
 const todayISO = () => new Date().toISOString().split("T")[0];
 
@@ -131,22 +124,6 @@ const TONES = {
   green: "bg-[#6DE5A6]",
 };
 
-function Avatar({ src, name, className = "", textClass = "text-xl" }) {
-  return (
-    <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#A48CF6] font-extrabold text-black ${className}`}
-    >
-      {src ? (
-        <img src={src} alt={`${name} profile`} className="h-full w-full object-cover" />
-      ) : (
-        <span className={textClass} aria-label={`${name} initials`}>
-          {getInitials(name) || <Icon name="user" className="h-1/2 w-1/2" />}
-        </span>
-      )}
-    </div>
-  );
-}
-
 /* ----------------------------------------------------------------------------
    5. ProfileAvatarCard  (left lavender card)
    -------------------------------------------------------------------------- */
@@ -218,7 +195,7 @@ function ProfileAvatarCard({ name, email, src, disabled, onSelectFile, onRemove 
                 setMenuOpen(false);
                 onRemove();
               }}
-              disabled={disabled || !src}
+              disabled={disabled || !hasCustomProfilePhoto(src)}
               className="block w-full border-t-2 border-black px-4 py-2.5 text-left text-sm font-bold hover:bg-[#FFE74A] disabled:opacity-40 disabled:hover:bg-white"
             >
               Remove picture
@@ -229,11 +206,10 @@ function ProfileAvatarCard({ name, email, src, disabled, onSelectFile, onRemove 
 
       {/* avatar + camera */}
       <div className="relative size-[clamp(6rem,31dvh,16.875rem)] max-w-full shrink-0 max-[900px]:size-[clamp(2.5rem,9dvh,4.5rem)] max-[360px]:size-10">
-        <Avatar
-          src={src}
-          name={name}
-          className="h-full w-full border-[3px] border-[#6D4FF0]"
-          textClass="text-[clamp(1.25rem,8dvh,4.5rem)] max-[900px]:text-xl"
+        <img
+          src={profilePhotoSrc(src)}
+          alt={`${name} profile`}
+          className="h-full w-full rounded-full border-[3px] border-[#6D4FF0] bg-[#A48CF6] object-cover"
         />
         <button
           type="button"

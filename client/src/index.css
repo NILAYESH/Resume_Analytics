@@ -15,10 +15,12 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  min-height: 100%;
+html {
+  overscroll-behavior-y: none;
+}
+
+html:has([data-account-shell]) {
+  overflow: hidden;
 }
 
 :root {
@@ -36,12 +38,8 @@ body,
 
 body {
   margin: 0;
-  min-height: 100vh;
-  background: transparent;
-}
-
-body:has([data-auth-page]) {
   min-height: 100dvh;
+  background: transparent;
 }
 
 a {
