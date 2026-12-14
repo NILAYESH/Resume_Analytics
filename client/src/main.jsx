@@ -47,6 +47,7 @@ const routes = [
           { path: 'jobDescription/history/:historyId', element: <JDAnalysis /> },
           { path: 'profile', element: <ProfilePage /> },
           { path: 'interview', element: <InterviewPage /> },
+          { path: 'interview/history/:historyId', element: <InterviewPage /> },
           { path: 'resumeUpload', element: <ResumeUpload /> },
         ],
       },
