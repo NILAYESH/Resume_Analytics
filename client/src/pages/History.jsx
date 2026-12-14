@@ -97,16 +97,13 @@ export default function History() {
               const config = getActivityConfig(activity.typeOfHistory);
               const formattedDate = formatDate(activity.createdAt);
               const action = activity._id && config.action;
+              const canViewAnalysis = activity.typeOfHistory === 'jobDescriptionAnalysis' && activity._id;
 
               return (
                 <div
                   key={activity._id}
-<<<<<<< HEAD
-                  className={`group relative flex items-center justify-between overflow-hidden border-[3px] border-black bg-white shadow-[4px_4px_0px_#000] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#000] ${action ? 'flex-wrap gap-y-2' : ''}`}
-=======
                   data-page-reveal={`history-${activity._id}`}
                   className={`group relative flex items-center justify-between overflow-hidden border-[3px] border-black bg-white shadow-[4px_4px_0px_#000] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#000] ${canViewAnalysis ? 'flex-wrap gap-y-2' : ''}`}
->>>>>>> e99ef68de08dadcc6f3c6a6a0ae7a7aca12e6651
                 >
                   <div className={`flex min-w-0 flex-1 items-center gap-3.5 pl-4 py-3 pr-2 ${action ? 'basis-full lg:basis-0' : ''}`}>
                     <div

@@ -1,8 +1,8 @@
 import SavedHistoryResult from '../components/SavedHistoryResult.jsx'
-import { useEffect, useState } from 'react'
-import { Navigate, useLocation, useParams } from 'react-router-dom'
+
+
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import AnalysisSummaryCard from '../components/AnalysisSummaryCard.jsx'
 import AreasToImprove from '../components/AreasToImprove.jsx'
 import Suggestions from '../components/Suggestions.jsx'

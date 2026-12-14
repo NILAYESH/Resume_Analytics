@@ -1,10 +1,6 @@
-<<<<<<< HEAD
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useOutletContext, useParams } from 'react-router-dom'
-=======
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState ,useSyncExternalStore } from 'react'
 import { useOutletContext } from 'react-router-dom'
->>>>>>> e99ef68de08dadcc6f3c6a6a0ae7a7aca12e6651
+import { Link, Navigate, useParams } from 'react-router-dom'
 import EndConfirmDialog from '../components/EndConfirmDialog.jsx'
 import GuideModal from '../components/GuideModal.jsx'
 import InterviewDecorations from '../components/InterviewDecorations.jsx'
@@ -13,11 +9,8 @@ import InterviewResults from '../components/InterviewResults.jsx'
 import InterviewTopBar from '../components/InterviewTopBar.jsx'
 import QuestionPanel from '../components/QuestionPanel.jsx'
 import ReadyPanel from '../components/ReadyPanel.jsx'
-<<<<<<< HEAD
 import ResultsDecorations from '../components/ResultsDecorations.jsx'
 import SavedHistoryResult from '../components/SavedHistoryResult.jsx'
-=======
->>>>>>> e99ef68de08dadcc6f3c6a6a0ae7a7aca12e6651
 import SetupSteps, { steps } from '../components/SetupSteps.jsx'
 import VideoStage from '../components/VideoStage.jsx'
 import { useInterviewSocket } from '../socket/socket.js'
@@ -630,13 +623,8 @@ function LiveInterview() {
   if (stage === 'results') return <InterviewScore results={interview.results} duration={duration} />
 
   return (
-<<<<<<< HEAD
-    <section className={`relative min-h-[calc(100dvh-3.5rem)] px-3 pt-3 text-[#111] sm:px-4 md:px-5 lg:px-6 ${stage === 'live' ? 'pb-8' : 'pb-4'} ${stage === 'setup' ? 'bg-[#fffeFB]' : 'bg-[#f5f3ed]'} ${inSession ? 'overflow-hidden' : ''}`}>
-      {inSession && <InterviewDecorations />}
-=======
     <section className={`relative px-3 text-[#111] sm:px-4 md:px-5 lg:px-6 ${sectionSpacing} ${isSetup || stage === 'results' ? 'bg-[#fffeFB]' : 'bg-[#f5f3ed]'}`}>
       {inSession && <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"><InterviewDecorations /></div>}
->>>>>>> e99ef68de08dadcc6f3c6a6a0ae7a7aca12e6651
 
       <div className={`relative ${fillsPage ? 'flex min-h-0 flex-1 flex-col' : ''} ${showSetupDialog ? 'pointer-events-none select-none blur-[3px]' : ''}`} aria-hidden={showSetupDialog}>
         {isSetup && (
@@ -658,19 +646,10 @@ function LiveInterview() {
           />
         )}
 
-<<<<<<< HEAD
         {stage !== 'setup' && (
           <div className={`mx-auto flex w-full max-w-[1600px] flex-col gap-3 ${stage === 'live' ? 'min-h-[calc(100dvh-2.75rem)] md:h-[calc(100dvh-2.75rem)] md:min-h-[34rem]' : 'md:h-[calc(100dvh-5.25rem)] md:min-h-[34rem]'}`}>
             {stage === 'ended' ? (
               <InterviewEnded duration={duration} error={interview.error} onRetry={interview.connected && !interview.pending ? interview.finishInterview : null} />
-=======
-        {!isSetup && (
-          <div className={`mx-auto flex w-full flex-col gap-3 ${isResults ? '' : 'max-w-[1600px]'} ${fillsPage ? 'min-h-0 flex-1' : 'md:h-[calc(100dvh-5.25rem)] md:min-h-[34rem]'}`}>
-            {stage === 'ended' ? (
-              <InterviewEnded duration={duration} submissionNotice={submissionNotice} error={interview.error} onRetry={interview.connected && !interview.pending ? finishInterview : null} />
-            ) : stage === 'results' ? (
-              <InterviewResults results={interview.results} duration={duration} submissionNotice={submissionNotice} />
->>>>>>> e99ef68de08dadcc6f3c6a6a0ae7a7aca12e6651
             ) : (
               <>
                 <InterviewTopBar status={stage} interviewTitle={INTERVIEW_TITLE} durationLabel={duration} />
