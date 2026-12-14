@@ -1,3 +1,4 @@
+// Updated with transition
 import { Outlet, useLocation } from 'react-router-dom'
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
