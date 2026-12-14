@@ -1,6 +1,6 @@
-import PageHeading from '../components/PageHeading.jsx'
+import SavedHistoryResult from '../components/SavedHistoryResult.jsx'
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useParams } from 'react-router-dom'
 import AnalysisSummaryCard from '../components/AnalysisSummaryCard.jsx'
 import AreasToImprove from '../components/AreasToImprove.jsx'
 import Suggestions from '../components/Suggestions.jsx'
@@ -75,51 +75,6 @@ function AnalysisResults({ data }) {
   )
 }
 
-function SavedAnalysis({ historyId }) {
-  const [analysis, setAnalysis] = useState(null)
-  const [error, setError] = useState('')
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    getSavedJobAnalysis(historyId, controller.signal).then(result => {
-      if (!controller.signal.aborted) setAnalysis(result)
-    }).catch(problem => {
-      if (!controller.signal.aborted) {
-        setError(problem.response?.data?.message || problem.message || 'Could not load this analysis.')
-      }
-    })
-    return () => controller.abort()
-  }, [historyId, attempt])
-
-  if (analysis) return <AnalysisResults data={analysis} />
-  if (error) {
-    return (
-      <div className="relative border-2 border-black bg-white p-5 shadow-[6px_6px_0_#111]">
-        <p role="alert" className="font-bold">{error}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          <button type="button" className="border-2 border-black bg-[#ffe74a] px-3 py-2 font-bold"
-            onClick={() => { setError(''); setAttempt(value => value + 1) }}>
-            Try again
-          </button>
-          <Link to="/history" className="font-bold underline">Back to history</Link>
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div role="status" className="relative">
-      <span className="sr-only">Loading saved job description analysis.</span>
-      <div aria-hidden="true" className="grid gap-6 motion-safe:animate-pulse lg:grid-cols-2">
-        <div className="h-40 border-2 border-black bg-[#e6deff] shadow-[6px_6px_0_#111] lg:col-span-2" />
-        <div className="h-52 border-2 border-black bg-[#ffe6ec] shadow-[6px_6px_0_#111]" />
-        <div className="h-52 border-2 border-black bg-[#e4faf1] shadow-[6px_6px_0_#111]" />
-        <div className="h-36 border-2 border-black bg-[#fff6d6] shadow-[6px_6px_0_#111] lg:col-span-2" />
-      </div>
-    </div>
-  )
-}
-
 export default function JobDescriptionAnalysis({ analysis, firstPageRoute = FIRST_PAGE_ROUTE }) {
   const { historyId } = useParams()
   const location = useLocation()
@@ -133,7 +88,9 @@ export default function JobDescriptionAnalysis({ analysis, firstPageRoute = FIRS
     <div className="relative isolate flex min-h-[calc(100dvh-10.5rem)] w-full min-w-0 flex-1 flex-col overflow-x-hidden bg-[#f7f7f7] px-4 pb-8 text-[#111] sm:px-6 lg:pr-8">
       <Decorations />
       {historyId
-        ? <SavedAnalysis key={`${userId}-${historyId}`} historyId={historyId} />
+        ? <SavedHistoryResult key={`${userId}-${historyId}`} historyId={historyId} load={getSavedJobAnalysis} label="job description analysis">
+            {result => <AnalysisResults data={result} />}
+          </SavedHistoryResult>
         : <AnalysisResults data={data} />}
     </div>
   )

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useOutletContext, useParams } from 'react-router-dom'
 import EndConfirmDialog from '../components/EndConfirmDialog.jsx'
 import GuideModal from '../components/GuideModal.jsx'
 import InterviewDecorations from '../components/InterviewDecorations.jsx'
@@ -9,9 +9,12 @@ import InterviewTopBar from '../components/InterviewTopBar.jsx'
 import QuestionPanel from '../components/QuestionPanel.jsx'
 import ReadyPanel from '../components/ReadyPanel.jsx'
 import ResultsDecorations from '../components/ResultsDecorations.jsx'
+import SavedHistoryResult from '../components/SavedHistoryResult.jsx'
 import SetupSteps, { steps } from '../components/SetupSteps.jsx'
 import VideoStage from '../components/VideoStage.jsx'
 import { useInterviewSocket } from '../socket/socket.js'
+import { getSavedInterview } from '../services/dashboardApi.js'
+import useUserStore from '../stores/userStore.js'
 
 // ===========================================================================
 // InterviewPage.jsx - state and logic of the whole interview flow:
@@ -41,7 +44,35 @@ function formatDuration(totalSeconds) {
     : `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
+function InterviewScore({ results, duration }) {
+  return (
+    <section className="relative min-h-[calc(100dvh-3.5rem)] bg-[#fffeFB] px-3 pt-3 pb-4 text-[#111] sm:px-4 md:px-5 lg:px-6">
+      <ResultsDecorations />
+      <div className="relative mx-auto w-full max-w-[1600px]">
+        <InterviewResults results={results} duration={duration} />
+      </div>
+    </section>
+  )
+}
+
+function savedDuration({ startedAt, completedAt }) {
+  const elapsed = Date.parse(completedAt) - Date.parse(startedAt)
+  return Number.isFinite(elapsed) && elapsed >= 0 ? formatDuration(Math.floor(elapsed / 1000)) : 'Unavailable'
+}
+
 export default function InterviewPage() {
+  const { historyId } = useParams()
+  const userId = useUserStore(state => state.userAllData?._id)
+  if (!historyId) return <LiveInterview />
+
+  return (
+    <SavedHistoryResult key={`${userId}-${historyId}`} historyId={historyId} load={getSavedInterview} label="interview results">
+      {results => <InterviewScore results={results} duration={savedDuration(results.interview)} />}
+    </SavedHistoryResult>
+  )
+}
+
+function LiveInterview() {
   const { setInterviewStage } = useOutletContext()
   const [stage, setStage] = useState('setup')
   const [showGuide, setShowGuide] = useState(true)
@@ -427,10 +458,11 @@ export default function InterviewPage() {
   const duration = formatDuration(elapsedSeconds)
   const inSession = stage === 'guidelines' || stage === 'ready' || stage === 'live'
 
+  if (stage === 'results') return <InterviewScore results={interview.results} duration={duration} />
+
   return (
-    <section className={`relative min-h-[calc(100dvh-3.5rem)] px-3 pt-3 text-[#111] sm:px-4 md:px-5 lg:px-6 ${stage === 'live' ? 'pb-8' : 'pb-4'} ${stage === 'setup' || stage === 'results' ? 'bg-[#fffeFB]' : 'bg-[#f5f3ed]'} ${inSession ? 'overflow-hidden' : ''}`}>
+    <section className={`relative min-h-[calc(100dvh-3.5rem)] px-3 pt-3 text-[#111] sm:px-4 md:px-5 lg:px-6 ${stage === 'live' ? 'pb-8' : 'pb-4'} ${stage === 'setup' ? 'bg-[#fffeFB]' : 'bg-[#f5f3ed]'} ${inSession ? 'overflow-hidden' : ''}`}>
       {inSession && <InterviewDecorations />}
-      {stage === 'results' && <ResultsDecorations />}
 
       <div className={`relative ${showGuide ? 'pointer-events-none select-none blur-[3px]' : ''}`} aria-hidden={showGuide}>
         {stage === 'setup' && (
@@ -452,11 +484,9 @@ export default function InterviewPage() {
         )}
 
         {stage !== 'setup' && (
-          <div className={`mx-auto flex w-full max-w-[1600px] flex-col gap-3 ${stage === 'live' ? 'min-h-[calc(100dvh-2.75rem)] md:h-[calc(100dvh-2.75rem)] md:min-h-[34rem]' : stage === 'results' ? '' : 'md:h-[calc(100dvh-5.25rem)] md:min-h-[34rem]'}`}>
+          <div className={`mx-auto flex w-full max-w-[1600px] flex-col gap-3 ${stage === 'live' ? 'min-h-[calc(100dvh-2.75rem)] md:h-[calc(100dvh-2.75rem)] md:min-h-[34rem]' : 'md:h-[calc(100dvh-5.25rem)] md:min-h-[34rem]'}`}>
             {stage === 'ended' ? (
               <InterviewEnded duration={duration} error={interview.error} onRetry={interview.connected && !interview.pending ? interview.finishInterview : null} />
-            ) : stage === 'results' ? (
-              <InterviewResults results={interview.results} duration={duration} />
             ) : (
               <>
                 <InterviewTopBar status={stage} interviewTitle={INTERVIEW_TITLE} durationLabel={duration} />

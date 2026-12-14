@@ -54,6 +54,9 @@ const compactPath = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
 
 // '/' (dashboard) returns undefined -> "Welcome Back, NAME!"
 const getPageHeading = (pathname) => {
+  if (pathname.toLowerCase().startsWith('/interview/history/')) {
+    return { title: 'Interview Results', subtitle: '' }
+  }
   const current = compactPath(pathname)
   if (!current) return undefined
   return pageHeadings.find(({ paths }) => paths.some((path) => current.endsWith(path)))
