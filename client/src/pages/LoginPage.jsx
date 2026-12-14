@@ -11,7 +11,7 @@ const shellClassName =
 
 export default function LoginPage() {
   return (
-    <div data-auth-page className={pageClassName}>
+    <div className={pageClassName}>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-[3vw] top-[18%] size-[54px] bg-[radial-gradient(circle,#111_3px,transparent_3.5px)] bg-[length:18px_18px] max-[1150px]:hidden"

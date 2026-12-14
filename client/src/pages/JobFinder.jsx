@@ -12,6 +12,7 @@ import {
 
 import useJobFinderStore from '../stores/jobFinderStore.js'
 import useUserStore from '../stores/userStore.js'
+import { profilePhotoSrc } from '../utils/profilePhoto.js'
 
 function CodeSlashIcon({ className = 'h-7 w-7' }) {
   return (
@@ -105,11 +106,7 @@ function ProfileSummaryBanner({ profile, avatarUrl }) {
     >
       <div className="flex shrink-0 items-center justify-center [@media(width<426px)]:hidden [@media(max-height:36rem)_and_(max-width:36rem)]:float-left [@media(max-height:36rem)_and_(max-width:36rem)]:mr-2">
         <div className={avatarClass}>
-          {avatarUrl ? (
-            <img src={avatarUrl} alt="Your profile" className="h-full w-full object-cover" />
-          ) : (
-            <UserRound aria-hidden="true" className="h-1/2 w-1/2 text-[#111]" />
-          )}
+          <img src={profilePhotoSrc(avatarUrl)} alt="Your profile" className="h-full w-full object-cover" />
         </div>
       </div>
 
