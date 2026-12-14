@@ -1005,6 +1005,7 @@ function ResumeUploadPage({ onAnalyze, onAnalysisComplete, onGoToDashboard, onCl
 
       <div
         ref={stageRef}
+        data-page-reveal="resume-upload"
         className="rup-stage"
         style={{ width: stageW, height: stageH, transform: `scale(${scale})` }}
       >

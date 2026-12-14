@@ -492,7 +492,7 @@ function ForgotPassword() {
       </div>
 
       {/* HEADER */}
-      <header className="relative z-20 flex items-start px-[24px] pt-[24px] max-[720px]:px-3 max-[720px]:pt-3">
+      <header data-page-reveal="forgot-heading" className="relative z-20 flex items-start px-[24px] pt-[24px] max-[720px]:px-3 max-[720px]:pt-3">
         <div className="flex items-start gap-[10px]">
           <div className="flex h-[52px] w-[48px] items-center justify-center border-[2.5px] border-black bg-[#ffdd2f] text-[22px] font-black text-black shadow-[2px_2px_0_#000]">
             AI
@@ -514,7 +514,7 @@ function ForgotPassword() {
       <main className="relative z-10 mx-auto flex w-full max-w-[880px] flex-1 items-center justify-center px-[20px] pb-[40px] max-[900px]:items-start max-[900px]:px-4 max-[900px]:py-6 max-[720px]:px-3 max-[720px]:py-3">
         <div className="grid w-full grid-cols-[minmax(0,51fr)_minmax(0,49fr)] items-stretch gap-[14px] max-[900px]:grid-cols-1">
           {/* LEFT PURPLE CARD */}
-          <section className="relative min-h-[505px] min-w-0 overflow-hidden border-[2.5px] border-black bg-[#8665f4] shadow-[7px_7px_0_#000] max-[900px]:min-h-[260px] max-[720px]:hidden">
+          <section data-page-reveal="forgot-intro" className="relative min-h-[505px] min-w-0 overflow-hidden border-[2.5px] border-black bg-[#8665f4] shadow-[7px_7px_0_#000] max-[900px]:min-h-[260px] max-[720px]:hidden">
             <div className="relative z-10 pl-[22px] pt-[50px]">
               <h2 className="text-[clamp(1.9rem,5vw,2.875rem)] font-black leading-[1.24] tracking-[-1.3px] text-black">
                 <span className="block pl-[11px]">FORGET THE</span>
@@ -566,7 +566,7 @@ function ForgotPassword() {
           </section>
 
           {/* RIGHT WHITE CARD */}
-          <section className="relative min-h-[505px] min-w-0 border-[2.5px] border-black bg-white shadow-[7px_7px_0_#000] max-[900px]:min-h-0 max-[720px]:min-h-[calc(100dvh-7rem)]">
+          <section data-page-reveal="forgot-form" className="relative min-h-[505px] min-w-0 border-[2.5px] border-black bg-white shadow-[7px_7px_0_#000] max-[900px]:min-h-0 max-[720px]:min-h-[calc(100dvh-7rem)]">
             <div className="relative flex h-full w-full items-start pl-[24px] pr-[20px] pt-[31px] max-[720px]:px-4 max-[720px]:pt-5">
               <div className="w-full min-w-0 overflow-hidden pb-[8px] pr-[6px]">
                 {/* TITLE */}

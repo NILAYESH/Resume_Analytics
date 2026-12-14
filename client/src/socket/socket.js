@@ -69,6 +69,7 @@ export function useInterviewSocket(setStage, endInterview) {
   const stopVoice = useRef(null)
   const starting = useRef(false)
   const submitting = useRef(false)
+  const finishing = useRef(false)
   const [connected, setConnected] = useState(false)
   const [pending, setPending] = useState('')
   const [question, setQuestion] = useState(null)
@@ -82,12 +83,14 @@ export function useInterviewSocket(setStage, endInterview) {
   }, [])
 
   const finishInterview = useCallback(() => {
-    if (!socketRef.current?.connected || !interviewId.current) return
+    if (finishing.current || !socketRef.current?.connected || !interviewId.current) return false
+    finishing.current = true
     stopSpeakingAndListening()
     setPending('finish')
     setError('')
     endInterview()
     socketRef.current.emit('finish-interview', { interviewId: interviewId.current })
+    return true
   }, [endInterview, stopSpeakingAndListening])
 
   // The server evaluates an active interview on disconnect. A new socket
@@ -119,6 +122,7 @@ export function useInterviewSocket(setStage, endInterview) {
       feedback = data.explanation || data.feedback || data.message || ''
     })
     socket.on('question', (data) => {
+      if (finishing.current) return
       stopSpeakingAndListening()
       submitting.current = false
       setPending('')
@@ -132,17 +136,22 @@ export function useInterviewSocket(setStage, endInterview) {
     socket.on('interview-result', (data) => {
       interviewId.current = null
       useUserStore.setState({ activityHistory: null, dashboardMetrics: null })
+      finishing.current = false
       setResults(data)
       setPending('')
       setStage('results')
     })
     socket.on('error', (err) => {
+      // An earlier answer can fail while the server is processing a queued finish.
+      if (finishing.current && err.event !== 'finish-interview') return
+      finishing.current = false
       starting.current = false
       submitting.current = false
       setError(err.message)
       setPending('')
     })
     socket.on('disconnect', () => {
+      finishing.current = false
       setConnected(false)
       setPending('')
       if (interviewId.current || starting.current) {
@@ -161,6 +170,7 @@ export function useInterviewSocket(setStage, endInterview) {
       socket.disconnect()
       socketRef.current = null
       interviewId.current = null
+      finishing.current = false
     }
   }, [setStage, endInterview, finishInterview, stopSpeakingAndListening])
 
@@ -173,7 +183,7 @@ export function useInterviewSocket(setStage, endInterview) {
   }
 
   function submitAnswer() {
-    if (submitting.current || pending || !answer.trim() || !socketRef.current?.connected || !interviewId.current) return
+    if (finishing.current || submitting.current || pending || !answer.trim() || !socketRef.current?.connected || !interviewId.current) return
     submitting.current = true
     stopSpeakingAndListening()
     setPending('submit')

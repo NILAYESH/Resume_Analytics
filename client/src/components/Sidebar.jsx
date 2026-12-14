@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   BriefcaseBusiness,
   Clock3,
   FileText,
@@ -7,7 +6,7 @@ import {
   MessageSquare,
   UserRound,
 } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import BrandLogo from './BrandLogo.jsx'
 
 const defaultNavigationItems = [
@@ -19,14 +18,8 @@ const defaultNavigationItems = [
   { label: 'My Profile', path: '/profile', icon: UserRound },
 ]
 
-const defaultMotivation = {
-  title: 'KEEP IMPROVING!',
-  description: 'Practice more to increase your chances of success.',
-}
-
 export default function Sidebar({
   navigationItems = defaultNavigationItems,
-  motivation = defaultMotivation,
   className = '',
 }) {
   return (
@@ -65,44 +58,6 @@ export default function Sidebar({
           ))}
         </ul>
       </nav>
-
-      <div className="flex-1 min-h-8" />
-
-      <div
-        aria-hidden="true"
-        className="mb-4 h-12 w-28 bg-[radial-gradient(circle,#111_1.4px,transparent_1.7px)] [background-size:12px_12px] max-[720px]:hidden"
-      />
-
-      <section
-        aria-labelledby="sidebar-motivation-title"
-        className="relative border-2 border-black bg-[#b290ff] p-3 shadow-[4px_4px_0_#111] max-[1100px]:p-2.5 max-[720px]:hidden"
-      >
-        <h2
-          id="sidebar-motivation-title"
-          className="mb-2 max-w-[9ch] text-base font-black leading-tight"
-        >
-          {motivation.title}
-        </h2>
-        <p className="mb-3 text-sm font-semibold leading-snug">
-          {motivation.description}
-        </p>
-        {motivation.to ? (
-          <Link
-            to={motivation.to}
-            aria-label="Continue practicing"
-            className="ml-auto grid h-8 w-8 place-items-center border-2 border-black bg-black text-white transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-black/40"
-          >
-            <ArrowRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
-        ) : (
-          <span
-            aria-hidden="true"
-            className="ml-auto grid h-8 w-8 place-items-center border-2 border-black bg-black text-white"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </span>
-        )}
-      </section>
     </aside>
   )
 }

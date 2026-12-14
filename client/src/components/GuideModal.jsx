@@ -6,6 +6,7 @@ import BrutalistButton from './BrutalistButton.jsx'
 
 const interviewGuidelines = [
   { Icon: Bot, title: 'No AI or any cheat.', description: 'Do not use AI tools (e.g., ChatGPT, Gemini), search engines, or any external help.' },
+  { Icon: Laptop, title: 'Keep this interview page visible.', description: 'Switching tabs or sending your browser to the background automatically submits your interview.' },
   { Icon: House, title: 'Isolate yourself for the interview.', description: 'Sit in a quiet, private space without any distractions or other people.' },
   { Icon: Timer, title: 'Try to complete within the time limit.', description: 'Manage your time well and answer all questions within the allotted duration.' },
   { Icon: Video, title: 'Keep your camera and mic on throughout.', description: 'Ensure a stable camera view and clear audio for the entire interview.' },
@@ -24,23 +25,31 @@ const guideItems = [
   { Icon: Laptop, title: 'Keep Your Device Ready', body: 'Use a working camera, mic, and a charged device (or plug in).' },
 ]
 
-// Props: guideMode ('quick' | 'guidelines'), closeRef (focus target used by the page's
+// Props: guideMode ('mobile' | 'quick' | 'guidelines'), closeRef (focus target used by the page's
 // keyboard handling), onClose, onAcknowledge (the "I Understand & Continue" action)
 export default function GuideModal({ guideMode, closeRef, onClose, onAcknowledge }) {
   const isGuidelinesModal = guideMode === 'guidelines'
+  const isMobileNotice = guideMode === 'mobile'
+  const HeaderIcon = isMobileNotice ? Smartphone : ClipboardCheck
+  const title = isMobileNotice ? 'Mobile Interview Notice' : isGuidelinesModal ? 'Interview Guidelines' : 'QUICK SETUP GUIDE'
+  const subtitle = isMobileNotice
+    ? 'We can’t view your screen during a mobile interview. Use a laptop or desktop for the full setup. If you continue on mobile, proceed at your own risk and complete the interview honestly.'
+    : isGuidelinesModal
+      ? 'Please read and follow these rules before starting the interview.'
+      : 'Before you begin, check these key points for a smooth interview.'
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) event.preventDefault() }}>
       <div role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-describedby="guide-subtitle" className={`relative my-auto w-full overflow-y-auto border-black bg-[#fffeFB] ${isGuidelinesModal ? 'flex min-h-[min(90dvh,calc(100dvh-24px))] max-h-[calc(100dvh-24px)] max-w-[min(94vw,52rem)] flex-col border-[3px] p-3 shadow-[8px_8px_0_#111] sm:p-5' : 'max-h-[calc(100dvh-2rem)] max-w-3xl border-[4px] p-4 shadow-[10px_10px_0_#111] sm:p-6'}`}>
         <div aria-hidden="true" className={`absolute left-0 top-0 border-[#b290ff] ${isGuidelinesModal ? 'h-8 w-8 border-b-[8px] border-r-[8px]' : 'h-10 w-10 border-b-[10px] border-r-[10px]'}`} />
         <div aria-hidden="true" className="absolute bottom-0 right-0 flex items-end gap-1"><i className={`${isGuidelinesModal ? 'h-4 w-2' : 'h-5 w-3'} bg-[#ffd93b]`}/><i className={`${isGuidelinesModal ? 'h-6 w-2' : 'h-8 w-3'} bg-[#ffd93b]`}/><i className={`${isGuidelinesModal ? 'h-9 w-2' : 'h-11 w-3'} bg-[#ffd93b]`}/></div>
-        <button ref={closeRef} type="button" aria-label="Close setup guide" onClick={onClose} className={`absolute z-10 grid place-items-center border-2 border-black bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-black/30 ${isGuidelinesModal ? 'right-2.5 top-2.5 h-8 w-8' : 'right-3 top-3 h-9 w-9'}`}><X aria-hidden="true" className={isGuidelinesModal ? 'h-4 w-4' : ''} /></button>
-        <div className="flex flex-col items-center text-center">
-          <div className={`grid place-items-center border-[3px] border-black bg-[#b290ff] ${isGuidelinesModal ? 'mb-1.5 h-10 w-10 shadow-[2px_2px_0_#111]' : 'mb-2 h-12 w-12 shadow-[3px_3px_0_#111]'}`}><ClipboardCheck aria-hidden="true" className={isGuidelinesModal ? 'h-6 w-6' : 'h-7 w-7'} /></div>
-          <h2 id="guide-title" className={`border-2 border-black bg-[#b290ff] font-black tracking-tight ${isGuidelinesModal ? 'px-2.5 py-0.5 text-lg shadow-[2px_2px_0_#111] sm:text-xl' : 'px-3 py-1 text-xl shadow-[3px_3px_0_#111] sm:text-2xl'}`}>{guideMode === 'guidelines' ? 'Interview Guidelines' : 'QUICK SETUP GUIDE'}</h2>
-          <p id="guide-subtitle" className={`${isGuidelinesModal ? 'mt-1.5 text-[0.82rem]' : 'mt-2 text-sm'} max-w-lg font-medium`}>{guideMode === 'guidelines' ? 'Please read and follow these rules before starting the interview.' : 'Before you begin, check these key points for a smooth interview.'}</p>
+        {!isMobileNotice && <button ref={closeRef} type="button" aria-label="Close setup guide" onClick={onClose} className={`absolute z-10 grid place-items-center border-2 border-black bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-black/30 ${isGuidelinesModal ? 'right-2.5 top-2.5 h-8 w-8' : 'right-3 top-3 h-9 w-9'}`}><X aria-hidden="true" className={isGuidelinesModal ? 'h-4 w-4' : ''} /></button>}
+        <div data-page-reveal="guide-heading" className="flex flex-col items-center text-center">
+          <div className={`grid place-items-center border-[3px] border-black bg-[#b290ff] ${isGuidelinesModal ? 'mb-1.5 h-10 w-10 shadow-[2px_2px_0_#111]' : 'mb-2 h-12 w-12 shadow-[3px_3px_0_#111]'}`}><HeaderIcon aria-hidden="true" className={isGuidelinesModal ? 'h-6 w-6' : 'h-7 w-7'} /></div>
+          <h2 id="guide-title" className={`border-2 border-black bg-[#b290ff] font-black tracking-tight ${isGuidelinesModal ? 'px-2.5 py-0.5 text-lg shadow-[2px_2px_0_#111] sm:text-xl' : 'px-3 py-1 text-xl shadow-[3px_3px_0_#111] sm:text-2xl'}`}>{title}</h2>
+          <p id="guide-subtitle" className={`${isGuidelinesModal ? 'mt-1.5 text-[0.82rem]' : 'mt-2 text-sm'} max-w-lg font-medium`}>{subtitle}</p>
         </div>
-        {guideMode === 'guidelines' ? (
+        {isGuidelinesModal && (
           <ol className="my-3 flex flex-1 flex-col border-2 border-black bg-[#eee7ff] px-2.5 sm:px-3">
             {interviewGuidelines.map(({ Icon, title, description, prohibited }, index) => (
               <li key={title} className={`flex flex-1 items-center gap-2.5 py-1 text-left ${index < interviewGuidelines.length - 1 ? 'border-b border-black/35' : ''}`}>
@@ -53,13 +62,14 @@ export default function GuideModal({ guideMode, closeRef, onClose, onAcknowledge
               </li>
             ))}
           </ol>
-        ) : (
-          <div className="my-4 border-[3px] border-black bg-white p-4 sm:p-5">
+        )}
+        {guideMode === 'quick' && (
+          <div data-page-reveal="guide-items" className="my-4 border-[3px] border-black bg-white p-4 sm:p-5">
             <ul className="space-y-4">{guideItems.map(({ Icon, title, body }) => <li key={title} className="flex items-start gap-3 text-left"><span className="grid h-10 w-10 shrink-0 place-items-center border-2 border-black bg-[#eee7ff]"><Icon aria-hidden="true" size={21} /></span><span><strong className="block text-sm font-black">{title}</strong><span className="mt-0.5 block text-sm leading-snug">{body}</span></span></li>)}</ul>
           </div>
         )}
-        <BrutalistButton onClick={guideMode === 'guidelines' ? onAcknowledge : onClose} icon={<ArrowRight aria-hidden="true" size={isGuidelinesModal ? 16 : 19} />} className={`relative z-10 !mx-auto ${isGuidelinesModal ? '!min-h-10 !max-w-sm !border-2 !px-4 !text-[0.8rem] !shadow-[3px_3px_0_#111]' : '!max-w-md'}`}>
-          {guideMode === 'guidelines' ? 'I Understand & Continue' : 'Got It, Set Up Permissions'}
+        <BrutalistButton data-page-reveal="guide-continue" ref={isMobileNotice ? closeRef : undefined} onClick={guideMode === 'guidelines' ? onAcknowledge : onClose} icon={<ArrowRight aria-hidden="true" size={isGuidelinesModal ? 16 : 19} />} className={`relative z-10 !mx-auto ${isGuidelinesModal ? '!min-h-10 !max-w-sm !border-2 !px-4 !text-[0.8rem] !shadow-[3px_3px_0_#111]' : '!max-w-md'} ${isMobileNotice ? '!mt-4 px-2' : ''}`}>
+          {guideMode === 'quick' ? 'Got It, Set Up Permissions' : 'I Understand & Continue'}
         </BrutalistButton>
       </div>
     </div>

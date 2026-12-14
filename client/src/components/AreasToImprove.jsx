@@ -11,12 +11,13 @@ function ExclamationIcon({ className = 'h-7 w-7' }) {
   )
 }
 
-export default function AreasToImprove({ items, className = '' }) {
+export default function AreasToImprove({ items, compact, className = '' }) {
   return (
     <InsightPanel
       tone="improve"
       title="Areas to Improve"
       items={items}
+      compact={compact}
       className={className}
       icon={
         <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-[#f4284f] text-white">

@@ -16,32 +16,32 @@ import useUserStore from '../stores/userStore.js'
 
 
 const pageClassName =
-  'relative min-h-screen overflow-x-hidden px-[8px] py-[6px] text-[#111] max-[1100px]:px-3 max-[1100px]:py-3 max-[720px]:px-3 max-[720px]:py-3 max-[560px]:px-[10px] max-[560px]:py-[10px]'
+  'relative min-h-dvh overflow-x-clip px-[8px] py-[6px] text-[#111] max-[1100px]:px-3 max-[1100px]:py-3 max-[560px]:px-[10px] max-[560px]:pb-3 max-[560px]:[--auth-top:clamp(0.75rem,calc(12dvh-3.75rem),2rem)] max-[560px]:pt-[var(--auth-top)]'
 
 const profilePageClassName =
-  'relative min-h-screen overflow-x-hidden px-[6px] py-[4px] text-[#111] max-[1100px]:px-[10px] max-[1100px]:py-[10px] max-[720px]:px-3 max-[720px]:py-3 max-[560px]:px-[10px] max-[560px]:py-[10px]'
+  'relative min-h-dvh overflow-x-clip px-[6px] py-[4px] text-[#111] max-[1100px]:px-[10px] max-[1100px]:py-[10px] max-[720px]:px-3 max-[720px]:py-3 max-[560px]:px-[10px] max-[560px]:py-[10px]'
 
 const shellClassName =
-  'relative z-10 mx-auto flex w-full max-w-[1120px] min-h-[calc(100vh-12px)] flex-col justify-center max-[1100px]:max-w-[820px] max-[1100px]:min-h-0'
+  'relative z-10 mx-auto flex w-full max-w-[1120px] min-h-[calc(100dvh-1.5rem)] flex-col justify-center max-[1100px]:max-w-[820px] max-[560px]:grid max-[560px]:h-[calc(100dvh-2*var(--auth-top))] max-[560px]:min-h-0 max-[560px]:grid-cols-[minmax(0,1fr)] max-[560px]:grid-rows-[minmax(min-content,1fr)_auto_minmax(0,1fr)] max-[560px]:items-start'
 
 const profileShellClassName =
-  'relative z-10 mx-auto flex w-full max-w-[860px] min-h-[calc(100vh-12px)] flex-col justify-center max-[1100px]:max-w-[720px] max-[1100px]:min-h-0'
+  'relative z-10 mx-auto flex w-full max-w-[860px] min-h-[calc(100dvh-1.5rem)] flex-col justify-center max-[1100px]:max-w-[720px] max-[560px]:min-h-0'
 
 const signUpSectionClassName =
-  'grid grid-cols-[minmax(0,1fr)_minmax(0,460px)] items-start gap-[32px] max-[1100px]:grid-cols-1 max-[1100px]:gap-4 max-[720px]:gap-3'
+  'grid grid-cols-[minmax(0,1fr)_minmax(0,min(48%,460px))] min-w-0 items-start gap-[clamp(0.75rem,3.5dvh,2rem)] max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:mx-auto max-[900px]:w-full max-[900px]:max-w-[460px]'
 
 const profileSignUpSectionClassName =
-  'grid grid-cols-[minmax(0,1fr)_minmax(0,380px)] items-start gap-[24px] max-[1100px]:grid-cols-1 max-[1100px]:gap-3 max-[720px]:gap-3'
+  'grid grid-cols-[minmax(0,1fr)_minmax(0,min(48%,380px))] min-w-0 items-start gap-[clamp(0.75rem,2.6dvh,1.5rem)] max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:mx-auto max-[900px]:w-full max-[900px]:max-w-[460px]'
 
 const cardInnerClassName = 'relative z-10 flex flex-1 flex-col'
 
 const profileCardInnerClassName = 'relative z-10 flex flex-1 flex-col'
 
 const headingClassName =
-  'relative z-10 mt-[20px] mb-5 w-fit border-[3px] border-[#111] bg-[#6f4be4] px-[14px] py-[8px] text-[clamp(1.65rem,2.1vw,2.35rem)] font-black leading-none tracking-[-0.09em] text-[#111] shadow-[5px_5px_0_#111] max-[720px]:mb-[12px] max-[720px]:px-[14px] max-[720px]:py-[8px] max-[720px]:text-[1.55rem] max-[560px]:text-[1.35rem] max-[560px]:shadow-[4px_4px_0_#111]'
+  'relative z-10 mt-[clamp(0.375rem,2dvh,1.25rem)] mb-[clamp(0.5rem,2dvh,1.25rem)] w-fit border-[3px] border-[#111] bg-[#6f4be4] px-[14px] py-[8px] text-[clamp(1.65rem,2.1vw,2.35rem)] font-black leading-none tracking-[-0.09em] text-[#111] shadow-[5px_5px_0_#111] max-[720px]:mb-[12px] max-[720px]:px-[14px] max-[720px]:py-[8px] max-[720px]:text-[1.55rem] max-[560px]:text-[1.35rem] max-[560px]:shadow-[4px_4px_0_#111]'
 
 const subtitleClassName =
-  'relative z-10 mb-8 text-[0.9rem] leading-[1.45] text-[#111] max-[720px]:mb-5 max-[720px]:text-[0.86rem] max-[560px]:mb-4 max-[560px]:text-[0.82rem]'
+  'relative z-10 mb-[clamp(0.75rem,3.4dvh,2rem)] text-[0.9rem] leading-[1.45] text-[#111] max-[720px]:mb-5 max-[720px]:text-[0.86rem] max-[560px]:mb-4 max-[560px]:text-[0.82rem]'
 
 const profileHeadingClassName =
   'relative z-10 mt-[3px] mb-2 w-fit border-[3px] border-[#111] bg-[#6f4be4] px-[11px] py-[6px] text-[clamp(1.28rem,1.65vw,1.95rem)] font-black leading-none tracking-[-0.09em] text-[#111] shadow-[4px_4px_0_#111] max-[720px]:mb-[10px] max-[720px]:px-[11px] max-[720px]:py-[6px] max-[720px]:text-[1.28rem] max-[560px]:text-[1.16rem] max-[560px]:shadow-[3px_3px_0_#111]'
@@ -50,7 +50,7 @@ const profileSubtitleClassName =
   'relative z-10 mb-4 text-[0.72rem] leading-[1.42] text-[#111] max-[720px]:mb-3 max-[720px]:text-[0.7rem] max-[560px]:mb-2.5 max-[560px]:text-[0.66rem]'
 
 const dividerClassName =
-  'my-6 flex items-center gap-4 max-[720px]:my-5 max-[560px]:my-4 max-[560px]:gap-3'
+  'my-[clamp(0.625rem,2.6dvh,1.5rem)] flex items-center gap-4 max-[560px]:gap-3'
 
 const dividerLineClassName = 'h-[2px] flex-1 bg-[rgba(17,17,17,0.65)]'
 
@@ -58,7 +58,7 @@ const dividerTextClassName =
   'text-[0.86rem] font-black tracking-[-0.04em] text-[#111] max-[560px]:text-[0.78rem]'
 
 const loginRowClassName =
-  'flex items-center justify-center gap-3 pt-10 max-[560px]:gap-2.5 max-[560px]:pt-8'
+  'flex items-center justify-center gap-3 pt-[clamp(0.875rem,4.4dvh,2.5rem)] max-[560px]:gap-2.5'
 
 const loginTextClassName =
   'text-[0.84rem] leading-none text-[#111] max-[560px]:text-[0.76rem]'
@@ -134,9 +134,6 @@ const topRightStepClassName =
 
 const rightPinkSquareClassName =
   'pointer-events-none absolute right-[22px] top-[224px] h-[42px] w-[42px] border-[3px] border-[#111] bg-[#ef587d] shadow-[5px_5px_0_#111] max-[1100px]:top-[202px] max-[720px]:hidden'
-
-const rightDotMatrixClassName =
-  'pointer-events-none absolute right-[22px] top-[324px] h-[86px] w-[64px] bg-[radial-gradient(circle,_#111_4px,_transparent_4px)] [background-size:18px_18px] opacity-95 max-[720px]:hidden'
 
 const bottomRightGreenClassName =
   'pointer-events-none absolute right-0 bottom-0 h-[176px] w-[186px] bg-[#45c878] shadow-[6px_6px_0_#111] [clip-path:polygon(100%_0,100%_20%,84%_20%,84%_38%,68%_38%,68%_56%,52%_56%,52%_72%,36%_72%,36%_86%,20%_86%,20%_100%,0_100%,0_0)] max-[1100px]:h-[150px] max-[1100px]:w-[160px] max-[720px]:hidden'
@@ -331,7 +328,7 @@ export default function SignUpPage() {
   const buttonLabel = { email: 'Send OTP', otp: 'Verify OTP', profile: 'Create account' }[step]
 
   return (
-    <div className={isProfileStep ? profilePageClassName : pageClassName}>
+    <div data-auth-page className={isProfileStep ? profilePageClassName : pageClassName}>
       <div
         aria-hidden="true"
         className={isProfileStep ? profileTopRightDotsClassName : topRightDotsClassName}
@@ -344,10 +341,7 @@ export default function SignUpPage() {
         aria-hidden="true"
         className={isProfileStep ? profileRightPinkSquareClassName : rightPinkSquareClassName}
       />
-      <div
-        aria-hidden="true"
-        className={isProfileStep ? profileRightDotMatrixClassName : rightDotMatrixClassName}
-      />
+      {isProfileStep && <div aria-hidden="true" className={profileRightDotMatrixClassName} />}
       <div
         aria-hidden="true"
         className={isProfileStep ? profileBottomRightGreenClassName : bottomRightGreenClassName}
@@ -382,17 +376,18 @@ export default function SignUpPage() {
       />
 
       <main className={isProfileStep ? profileShellClassName : shellClassName}>
-        <BrandLogo density={isProfileStep ? 'profile' : 'compact'} />
+        <BrandLogo reveal="auth-brand" density={isProfileStep ? 'profile' : 'compact'} />
 
         <section
           className={isProfileStep ? profileSignUpSectionClassName : signUpSectionClassName}
           aria-label="Sign up area"
         >
-          <div className="max-[1100px]:translate-x-0 translate-x-[14px]">
+          <div className={`translate-x-[14px] max-[1100px]:translate-x-0 ${isProfileStep ? '' : 'flex self-stretch max-[900px]:hidden'}`}>
             <HeroPanel variant="signup" density={isProfileStep ? 'profile' : 'compact'} />
           </div>
 
           <BrutalistCard
+            data-page-reveal="auth-form"
             className={
               isProfileStep
                 ? 'w-full !p-2.5 !shadow-[5px_5px_0_#111]'
